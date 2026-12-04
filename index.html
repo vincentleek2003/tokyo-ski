@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 TOKYO SKI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a trip plan for three friends
+   IDEA a Joetsu Shinkansen line drawing: Tokyo flat city, rail into snow mountains, gondola up GALA
+   PICTURE 3D freestyle skier mid-air, crossed skis, right hand grabbing the ski, person in puffy jacket and pants as a cyan hologram wireframe, detailed solid ski boots with buckles, transparent background, rotates and drags
+   COLOUR snow ground, ink, toki pink accent (Joetsu E7 stripe), cedar green, sky blue
+   TYPE Noto Sans TC 900 display + Noto Sans TC text, Space Grotesk for figures
+   LAYOUT laptop: title row with key figures right, scene full bleed under; phone: title, scene, figures */
+:root{color-scheme:dark;--bg:light-dark(#000000,#000000);--ink:light-dark(#9aa6b4,#9aa6b4);--mute:light-dark(#6c7887,#6c7887);--rule:light-dark(#d3e1ea,#22344a);--card:light-dark(rgba(13,17,23,.82),rgba(13,17,23,.82));--pink:light-dark(#8f3558,#8f3558);--cedar:light-dark(#2a6b52,#2a6b52);--sky:light-dark(#3150a0,#3150a0);--snow:light-dark(#ffffff,#dfe9f2);--far:light-dark(#c9dceb,#24384f);--mid:light-dark(#a9c5dc,#2f4a66);--near:light-dark(#86a9c6,#3b5d80);--skyA:light-dark(#cfe6f6,#0c1b2e);--skyB:light-dark(#f3f8fb,#14283f);--city:light-dark(#9fb3c4,#2a3d52);--holo:light-dark(#1a37a6,#2c55d6);--holo2:light-dark(#c2185b,#ff5fa2);--studioA:light-dark(#ffffff,#1d3046);--studioB:light-dark(#dbe7f0,#0a1420)}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(34px,5vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0}
+h2{font-weight:900;font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
+.lede{color:var(--mute);margin:10px 0 0;max-width:40em}
+.num{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;padding-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{border-left:3px solid var(--pink);padding:2px 0 2px 12px}
+.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Space Grotesk",sans-serif}
+.kpi span{color:var(--mute);font-size:14px}
+.hero{padding-top:clamp(24px,4vw,48px);position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-family:'Orbitron',"Noto Sans TC",sans-serif;font-weight:900;font-size:clamp(30px,6.5vw,92px);letter-spacing:.2em;margin-right:-.2em;line-height:1.1;text-align:center;color:#9aa6b4}
+.hero .wrap{display:block;position:static;width:100%}
+.hero .top{grid-template-columns:minmax(0,1fr);gap:28px;padding:0;align-items:start;position:relative;z-index:2;max-width:none;justify-items:center;text-align:center;pointer-events:none;text-shadow:0 2px 16px #000}
+.fig{position:fixed;inset:0;height:auto;border-radius:0;z-index:0;transition:opacity .6s ease}
+.sec{position:relative;z-index:1}
+.day,.person,.alert,.check label{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fig{background:transparent;cursor:grab;touch-action:pan-y;overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.x-unused{position:absolute;right:max(5vw,16px);bottom:14px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--bg) 75%,transparent);padding:4px 12px;border-radius:99px;pointer-events:none}
+.sec{border-top:0}
+.days{display:flex;gap:8px;margin-top:18px;align-items:stretch}
+.day{flex:1 1 0;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px;min-height:180px;display:flex;flex-direction:column;gap:4px;outline:none;overflow:hidden;transition:flex-grow .35s ease,transform .35s ease,opacity .25s ease,border-color .25s ease}
+.day:hover,.day:focus,.day:focus-within{flex-grow:3.4;transform:translateY(-4px);border-color:var(--sky)}
+.days:hover .day:not(:hover){opacity:.7}
+.day .more{max-height:0;opacity:0;overflow:hidden;transition:max-height .4s ease,opacity .3s ease .05s}
+.day:hover .more,.day:focus .more,.day:focus-within .more{max-height:460px;opacity:1}
+.more ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.more li{margin:3px 0}
+.more .tip{margin-top:8px;font-size:13px;color:var(--mute)}
+.day .hint{margin-top:auto;font-size:12px;color:var(--sky)}
+.day:hover .hint,.day:focus .hint,.day:focus-within .hint{display:none}
+.passkey{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;font-size:14px}
+.passkey i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:3px}
+.day .d{font:700 22px/1 "Space Grotesk",sans-serif}
+.day .w{color:var(--mute);font-size:13px}
+.day.ski{border-color:var(--sky)}
+.day .t{font-weight:700;font-size:15px;margin-top:6px}
+.day .s{color:var(--mute);font-size:13px;line-height:1.45}
+.route{display:flex;height:54px;border-radius:10px;overflow:hidden;margin-top:18px}
+.route div{display:flex;flex-direction:column;justify-content:center;padding:0 8px;color:#d3d9e0;font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:8px 20px;margin-top:14px;font-size:15px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.bar{margin:18px 0}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:15px}
+.bar .track{display:flex;height:34px;margin-top:6px;border-radius:8px;overflow:hidden;background:var(--rule)}
+.bar .track div{height:100%;display:flex;align-items:center;padding-left:8px;color:#d3d9e0;font-size:13px;white-space:nowrap;overflow:hidden}
+.note{color:var(--mute);font-size:14px}
+.triphead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.poster{display:grid;width:100%;max-width:1240px;margin:0 auto;font-family:'Orbitron',sans-serif;text-align:left;letter-spacing:0;line-height:.9}
+.poster span{display:block;color:#9aa6b4}
+.poster .py{justify-self:start;font-size:clamp(84px,16vw,240px);font-weight:900;color:transparent;-webkit-text-stroke:1.5px #9aa6b4;letter-spacing:.04em;text-shadow:none}
+.poster .pt{justify-self:center;font-size:clamp(40px,8.5vw,128px);font-weight:700;letter-spacing:.42em;margin:-.15em -.42em 0 0}
+.poster .pr{justify-self:center;display:flex;align-items:center;gap:14px;width:min(560px,70%);margin:.5em 0 .3em}
+.poster .pr i{flex:1;height:1px;background:#2c55d6}
+.poster .pr em{font:400 clamp(12px,1.3vw,15px) "Noto Sans TC",sans-serif;font-style:normal;letter-spacing:.3em;color:#6c7887;white-space:nowrap}
+.poster .ps{justify-self:end;font-size:clamp(96px,18vw,270px);font-weight:900;letter-spacing:.12em;margin-right:-.12em}
+.hmeta{position:absolute;z-index:2;pointer-events:none;font:700 12px/1.6 'Orbitron',"Noto Sans TC",sans-serif;letter-spacing:.2em;color:#6c7887}
+.hmeta small{font:400 12px "Noto Sans TC",sans-serif;letter-spacing:.2em}
+.hmeta.tl{top:clamp(20px,3vw,40px);left:max(5vw,16px)}
+.hmeta.tr{top:clamp(20px,3vw,40px);right:max(5vw,16px);text-align:right}
+.hmeta.bl{bottom:clamp(20px,3vw,40px);left:max(5vw,16px)}
+.hmeta.br{bottom:clamp(20px,3vw,40px);right:max(5vw,16px);text-align:right}
+.hvert{position:absolute;z-index:2;pointer-events:none;left:max(1.6vw,6px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font:400 12px "Noto Sans TC",sans-serif;letter-spacing:.4em;color:#4a5566}
+@media(max-width:700px){.hvert{display:none}.poster .pr{width:86%}.poster .py{font-size:26vw}.poster .pt{font-size:10vw;margin-top:.2em}.poster .ps{font-size:30vw}}
+.rail{position:fixed;left:max(1.4vw,14px);top:50%;transform:translateY(-50%);z-index:5;transition:opacity .4s ease}
+.rail.off{opacity:0;pointer-events:none}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:30px;position:relative}
+.rail ol::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:#1c2433}
+.rail .fill{position:absolute;left:5px;top:6px;width:1px;height:0;background:#2c55d6;transition:height .15s linear}
+.rail a{display:flex;align-items:center;gap:12px;text-decoration:none;position:relative}
+.rail a i{width:11px;height:11px;border-radius:50%;border:1px solid #3a4558;background:#000;flex:none;transition:border-color .2s,background .2s,transform .2s}
+.rail a span{font-size:12px;letter-spacing:.08em;color:#6c7887;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s;background:rgba(0,0,0,.75);padding:2px 8px;border-radius:4px}
+.rail a.done i{border-color:#2c55d6}
+.rail a.on i{border-color:#2c55d6;background:#2c55d6;transform:scale(1.15)}
+.rail a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0}
+.rail a.on span{color:#9aa6b4}
+@media(max-width:700px){.rail{display:none}}
+.resorts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px);margin-top:16px}
+.rhead{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.rhead h3{margin:0;font-size:22px}
+.rhead span{font:700 11px 'Orbitron',sans-serif;letter-spacing:.25em;color:#4a5566}
+.rmap{position:relative;height:clamp(340px,34vw,460px);border:1px solid #141b27;border-radius:14px;background:#000;overflow:hidden;cursor:grab;touch-action:pan-y}
+.rmap>canvas{position:absolute;inset:0;width:100%;height:100%}
+.rinfo{position:absolute;left:14px;top:12px;z-index:2;display:grid;grid-template-columns:auto auto;gap:2px 10px;align-items:baseline;pointer-events:none;background:rgba(0,0,0,.55);padding:8px 10px;border-radius:8px}
+.rinfo b{font:700 13px 'Orbitron',sans-serif;letter-spacing:.06em;color:#9aa6b4;white-space:nowrap}
+.rinfo span{font-size:11px;color:#6c7887;white-space:nowrap}
+.rl{position:absolute;left:0;top:0;z-index:1;pointer-events:none;font-size:11px;white-space:nowrap;color:#9aa6b4;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.6);transition:opacity .2s}
+.rl.st{color:#c9d3e0;border:1px solid #2c55d6}
+.rl.pk{color:#8fa8ff;font-family:'Orbitron',"Noto Sans TC",sans-serif;font-size:10px;letter-spacing:.05em}
+.rl.ar{color:#8fa8ff;background:none}
+.rl.off{color:#e39aa0;background:rgba(0,0,0,.75);border:1px solid #b3474f;font-weight:700;padding:2px 8px}
+.rl.dl{color:#b9c8ff;background:rgba(0,0,0,.75);border:1px dashed #5f86ff;font-weight:700;padding:2px 8px}
+.rkey{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 0;font-size:12px;color:#6c7887}
+.rkey i{display:inline-block;width:18px;height:0;border-top:2px solid #8fa8ff;margin-right:-8px;vertical-align:middle}
+.rkey .dg,.rkey .dr,.rkey .dk{width:16px;border-top-width:4px;border-radius:2px}.rkey .dg{border-top-color:#2fbf71}.rkey .dr{border-top-color:#e5484d}.rkey .dk{border-top-color:#0b0b0b;outline:1px solid #b8c2cf}
+.rkey .k2{border-top:3px dashed #8fa8ff}.rkey .k3{border-top:2px dashed #d0646c!important}.rkey .k3{border-top:2px dashed #4a5566}.rkey .k4{border-top:1px solid #9aa6b4}
+@media(max-width:900px){.resorts{grid-template-columns:minmax(0,1fr)}}
+.sh{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+.sh em{font:700 13px 'Orbitron',sans-serif;font-style:normal;letter-spacing:.1em;color:#2c55d6;align-self:flex-start;margin-top:.15em}
+.sh .t{white-space:nowrap}
+.sh i{flex:1;height:1px;background:#1c2433;min-width:24px}
+.sh small{font:700 11px 'Orbitron',sans-serif;letter-spacing:.3em;color:#4a5566}
+.triphead .sh{flex:1}
+@media(max-width:600px){.sh{gap:10px}.sh small{display:none}.sh .t{white-space:normal}}
+.budget{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,72px);align-items:end;margin-top:20px}
+.bbig{font:900 clamp(48px,7vw,92px)/1 'Orbitron',sans-serif;letter-spacing:.02em;color:#9aa6b4}
+.bcap{font-size:13px;color:#6c7887;margin-top:10px;letter-spacing:.1em}
+.blist{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px;max-width:360px}
+.blist li{display:flex;align-items:center;gap:10px;font-size:14px;color:#9aa6b4;border-bottom:1px solid #141b27;padding-bottom:8px}
+.blist i{width:8px;height:8px;border-radius:2px;flex:none}
+.blist b{margin-left:auto;font-family:'Orbitron',sans-serif;font-size:14px}
+.bsave{display:flex;align-items:baseline;gap:12px;margin-top:22px}
+.bsave span{font-size:13px;color:#6c7887}
+.bsave b{font:700 clamp(22px,2.6vw,30px) 'Orbitron',sans-serif;color:#7b93cf}
+.bchart{display:flex;align-items:flex-end;justify-content:center;gap:0;height:360px;position:relative}
+.tw{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;width:clamp(110px,14vw,160px)}
+.twtot{font:700 15px 'Orbitron',sans-serif;color:#9aa6b4;margin-bottom:8px}
+.twbar{width:100%;height:0;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;transition:height 1.1s cubic-bezier(.2,.7,.2,1)}
+.budget.in .twbar{height:var(--px)}
+.tw{--dummy:0}
+.twseg{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:0 10px;overflow:hidden;min-height:0;color:#c3ccd8;border-top:2px solid #000}
+.tw.a .twbar{filter:drop-shadow(0 0 18px rgba(44,85,214,.22))}
+.twseg span{font-size:12px;white-space:nowrap}
+.twseg b{font:700 12px 'Orbitron',sans-serif}
+.twname{margin-top:10px;font-size:14px;color:#9aa6b4;text-align:center;height:40px}
+.twname small{display:block;font-size:11px;color:#4a5566}
+.tw.b .twbar{opacity:.55}
+.bgap{position:relative;width:clamp(60px,8vw,110px);align-self:stretch}
+.bgap::before{content:"";position:absolute;left:calc(-1*clamp(110px,14vw,160px));right:0;bottom:calc(50px + var(--p0));border-top:1px dashed #4a5566}
+.bgap span{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(50px + var(--p0) + 8px);font:700 13px 'Orbitron',sans-serif;color:#7b93cf;white-space:nowrap}
+@media(max-width:760px){.budget{grid-template-columns:minmax(0,1fr)}.bchart{height:320px}.twseg{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 8px}.twseg span,.twseg b{font-size:11px;line-height:1.25}}
+.gear4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.gtile{position:relative;outline:none;cursor:default}
+.gview{position:relative;height:clamp(240px,24vw,320px);border-radius:14px;border:1px solid #141b27;background:#000;overflow:hidden;transition:border-color .3s}
+.gview>canvas{position:absolute;inset:0;width:100%;height:100%}
+.gtile:hover .gview,.gtile:focus .gview{border-color:#2c55d6}
+.gname{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.gname b{font:700 13px 'Orbitron',sans-serif;letter-spacing:.25em;color:#9aa6b4}
+.gname span{font-size:13px;color:#6c7887}
+.gprice{position:absolute;left:12px;top:12px;right:12px;z-index:2;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;background:rgba(0,0,0,.72);border:1px solid #1c2433;border-radius:10px;padding:10px 12px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.gtile:hover .gprice,.gtile:focus .gprice{opacity:1;transform:none}
+.gprice small{display:block;font-size:11px;color:#6c7887;letter-spacing:.1em;margin:4px 0 2px}
+.gprice p{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0;font-size:12px;color:#6c7887}
+.gprice p b{font:700 17px 'Orbitron',sans-serif;color:#c9d3e0}
+.store .gprice p b{font-size:14px}
+.gset{grid-column:1/4;display:flex;align-items:center;gap:14px;margin-top:2px}
+.gset>i{flex:1;height:10px;border:1px solid #2c55d6;border-top:0}
+.gset>i:first-child{border-right:0;border-radius:0 0 0 6px}.gset>i:last-child{border-left:0;border-radius:0 0 6px 0}
+.gset div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:center}
+.gset div b{font:700 15px 'Orbitron',"Noto Sans TC",sans-serif;color:#c9d3e0}
+.gset div span{font-size:12px;color:#6c7887}
+.gset em{font-style:normal;font-size:12px;color:#7b93cf;margin-left:6px}
+@media(max-width:900px){.gear4{grid-template-columns:repeat(2,minmax(0,1fr))}.gset{grid-column:1/-1}.gview{height:240px}}
+@media(hover:none){.gprice{position:static;opacity:1;transform:none;margin-top:8px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+.tot{font-family:'Orbitron',sans-serif;color:#9aa6b4;display:flex;align-items:baseline;gap:8px;letter-spacing:.12em}
+.tot b{font-size:clamp(40px,6vw,64px);font-weight:900;line-height:1}
+.tot span{font-size:14px;color:#6c7887}
+.trip{position:relative;height:300px;margin-top:22px;--pad:78px}
+.prof{position:absolute;left:0;right:0;top:var(--pad);bottom:var(--pad);width:100%;height:calc(100% - 2*var(--pad));overflow:visible}
+.prof path{vector-effect:non-scaling-stroke;fill:none}
+.prof .area{fill:rgba(44,85,214,.07)}
+.prof .grid{stroke:#2c55d6;stroke-width:1;opacity:.18;stroke-dasharray:2 6}
+.prof .r1{stroke:#2c55d6;stroke-width:2;stroke-dasharray:6 6}
+.prof .r2{stroke:#2c55d6;stroke-width:5;stroke-linecap:round}
+.prof .r3{stroke:#9aa6b4;stroke-width:1.5;stroke-dasharray:2 5}
+.stops{list-style:none;margin:0;padding:0}
+.stops li{position:absolute;left:calc(var(--x)*1%);top:calc(var(--pad) + (100% - 2*var(--pad))*var(--y)/100);width:0;height:0}
+.stops li::before{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#000;border:2px solid #2c55d6;left:-9px;top:-9px}
+.stops b,.stops span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.stops b{bottom:34px;font:700 22px/1 'Orbitron',sans-serif;letter-spacing:.06em;color:#9aa6b4}
+.stops span{bottom:14px;font-size:13px;color:#6c7887}
+.stops .s0 b,.stops .s0 span{transform:none;left:-6px}
+.stops .s3 b,.stops .s3 span{transform:translateX(-100%);left:6px}
+.stops .via{display:none}
+.segs span{position:absolute;top:calc(var(--pad) + (100% - 2*var(--pad))*.8 + 20px);transform:translateX(-50%);font:700 18px 'Orbitron',sans-serif;color:#7b93cf;white-space:nowrap;text-align:center}
+.segs span.last{right:0;transform:none;text-align:right}
+.segs small{display:block;font:400 13px "Noto Sans TC",sans-serif;color:#6c7887;margin-top:2px}
+.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:#8fa8ff;box-shadow:0 0 14px 4px rgba(44,85,214,.9);margin:-5px 0 0 -5px;animation:ride 7s linear infinite;left:0;top:calc(var(--pad) + (100% - 2*var(--pad))*.8)}
+@keyframes ride{0%{left:0;top:calc(var(--pad) + (100% - 2*var(--pad))*.8);opacity:0}4%{opacity:1}70%{left:83.33%;top:calc(var(--pad) + (100% - 2*var(--pad))*.8)}84%{left:100%;top:calc(var(--pad) + (100% - 2*var(--pad))*.15);opacity:1}94%,100%{left:100%;top:calc(var(--pad) + (100% - 2*var(--pad))*.15);opacity:0}}
+
+@media(max-width:700px){.trip{height:auto;margin-top:18px}.prof,.spark,.segs{display:none}.stops{border-left:3px solid #2c55d6;margin-left:8px;padding-left:22px;display:grid;gap:18px}.stops li{position:relative;left:auto;top:auto;width:auto;height:auto}.stops li::before{left:-33px;top:4px}.stops b,.stops span,.stops .s0 b,.stops .s0 span,.stops .s3 b,.stops .s3 span{position:static;transform:none;display:block}.stops b{font-size:20px}.stops .via{display:block;font:700 14px 'Orbitron',"Noto Sans TC",sans-serif;font-style:normal;color:#7b93cf;margin-bottom:6px}}
+
+.smap{margin-top:16px}
+.smap svg{width:100%;height:auto;display:block}
+.smap .ln{fill:none;stroke:#2c55d6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.smap .fn{fill:none;stroke:#2c55d6;stroke-width:1;opacity:.35}
+.smap .ds{fill:none;stroke:#2c55d6;stroke-width:2;stroke-dasharray:6 6}
+.smap .off{fill:none;stroke:#4a5566;stroke-width:2;stroke-dasharray:4 6}
+.smap .lift{stroke:#9aa6b4;stroke-width:1.5}
+.smap text{fill:var(--ink);font:500 14px "Noto Sans TC",sans-serif}
+.smap .sm{fill:var(--mute);font-size:12px}
+.smap .pt{fill:#000;stroke:#2c55d6;stroke-width:2}
+
+.planrow{display:flex;gap:10px;align-items:stretch;margin-top:18px}
+.planmain{flex:2.2 1 0;display:flex;flex-direction:column;justify-content:center;transition:flex-grow .35s ease}
+.planmain .bar{margin:0 0 10px}
+.planrow .day{flex:1 1 0}
+.planrow .day .d{font-size:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--mute);font-weight:700;font-size:14px}
+tr.ok td:first-child{box-shadow:inset 3px 0 var(--cedar)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--cedar) 16%,transparent);color:var(--cedar)}
+.tag.warn{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--pink)}
+.gear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.person{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.person svg{width:56px;height:56px;display:block;margin-bottom:6px}
+.person b{display:block}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px;margin-top:16px}
+.alert{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--pink);border-radius:10px;padding:14px}
+.alert b{display:block;margin-bottom:4px}
+.check{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.check label{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--cedar);margin-top:2px;flex:none}
+.check input:checked+span{color:var(--mute);text-decoration:line-through}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:#7b93cf}
+.tag{color:#86b9a2}.tag.warn{color:#d08ba6}
+.day .hint{color:#7b93cf}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{min-height:100svh}.top{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.planrow{flex-direction:column}.days{flex-direction:column}.day{min-height:0}.day .more{max-height:none;opacity:1}.day .hint{display:none}.day:hover,.day:focus,.day:focus-within{transform:none}.days:hover .day:not(:hover){opacity:1}.gear{grid-template-columns:minmax(0,1fr)}.route div span{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi b{font-size:22px}}
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+
+<nav class="rail off" id="rail" aria-label="頁面章節"><ol><span class="fill" id="railFill"></span></ol></nav>
+<section class="band hero"><div class="wrap">
+  <div class="top">
+    <h1 class="poster" aria-label="2027 TOKYO SKI">
+      <span class="py" aria-hidden="true">2027</span>
+      <span class="pt" aria-hidden="true">TOKYO</span>
+      <span class="pr" aria-hidden="true"><i></i><em>東京 → 湯澤</em><i></i></span>
+      <span class="ps" aria-hidden="true">SKI</span>
+    </h1>
+  </div>
+  <div class="hmeta tl">JAN 03 — JAN 08</div>
+  <div class="hmeta tr">GALA YUZAWA<br><small>新潟・湯澤</small></div>
+  <div class="hmeta bl">N 36.94°<br>E 138.81°</div>
+  <div class="fig" id="scene" role="img" aria-label="科技感線框全像風格的雙板滑雪者，騰空、雙板交叉、右手抓板，可旋轉"></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2 class="sh"><em>01</em><span class="t">行程規劃</span><i></i><small>ITINERARY</small></h2>
+  <div class="days" id="days"></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <div class="triphead"><h2 class="sh"><em>02</em><span class="t">住宿到雪場用時約 2 小時</span><i></i><small>TRANSIT</small></h2><div class="tot"><b>120</b><span>MIN</span></div></div>
+  <div class="trip" aria-label="以 06:00 出門為例：25 分到東京站，搭上越新幹線 75 分到 GALA 湯澤站，換裝和纜車 20 分，08:00 開滑">
+    <svg class="prof" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="area" d="M0 80 L833 80 L1000 15 L1000 100 L0 100Z"/>
+      <path class="grid" d="M208 0V100M833 0V100M0 47.5H1000"/>
+      <path class="r1" d="M0 80 L208 80"/>
+      <path class="r2" d="M208 80 L833 80"/>
+      <path class="r3" d="M833 80 L1000 15"/>
+    </svg>
+    <div class="spark"></div>
+    <ol class="stops">
+      <li style="--x:0;--y:80" class="s0"><b>06:00</b><span>戶越 出門</span></li>
+      <li style="--x:20.83;--y:80" class="s1"><em class="via">25′ 淺草線轉 JR 山手線</em><b>06:25</b><span>東京站</span></li>
+      <li style="--x:83.33;--y:80" class="s2"><em class="via">75′ 上越新幹線</em><b>07:40</b><span>GALA 湯澤站 358m</span></li>
+      <li style="--x:100;--y:15" class="s3"><em class="via">20′ 換裝・取票・纜車</em><b>08:00</b><span>山頂站 800m 開滑</span></li>
+    </ol>
+    <div class="segs" aria-hidden="true">
+      <span style="left:10.4%">25′<small>淺草線轉 JR 山手線</small></span>
+      <span style="left:52.1%">75′<small>上越新幹線</small></span>
+      <span class="last">20′<small>換裝・取票・纜車</small></span>
+    </div>
+  </div>
+  <p class="note" style="margin-top:6px">時刻以 06:00 出門為例，GALA 8:00 開門剛好上纜車。</p>
+  <p class="note">回程反過來：滑到 16:00 前後，下山雪道有開就直接滑回車站，在カワバンガ還裝備，進站搭車。傍晚 4–6 點最擠，趕班次的話留 30–40 分鐘。</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2 class="sh"><em>03</em><span class="t">開銷</span><i></i><small>BUDGET</small></h2>
+  <div id="bars"></div>
+  <p class="note">住湯澤的住宿以每人每晚 ¥8,000–12,000 概估，取中間值。雪票以 GALA 網路價 ¥7,500 計，窗口 ¥8,000。</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2 class="sh"><em>04</em><span class="t">雪具寄放和租借</span><i></i><small>GEAR</small></h2>
+  <div class="gear4">
+    <div class="gtile" data-m="ski" tabindex="0"><div class="gview"></div>
+      <div class="gname"><b>SKIS</b><span>雙板</span></div>
+      <div class="gprice"><small>單租</small><p><b class="num">¥4,000</b><span>1 日</span></p><p><b class="num">¥8,000</b><span>2 日</span></p></div></div>
+    <div class="gtile" data-m="boot" tabindex="0"><div class="gview"></div>
+      <div class="gname"><b>BOOTS</b><span>雪靴</span></div>
+      <div class="gprice"><small>單租</small><p><b class="num">¥4,000</b><span>1 日</span></p><p><b class="num">¥8,000</b><span>2 日</span></p></div></div>
+    <div class="gtile" data-m="pole" tabindex="0"><div class="gview"></div>
+      <div class="gname"><b>POLES</b><span>雪杖</span></div>
+      <div class="gprice"><small>標準款</small><p><span>只含在三件組</span></p><small>高階款單租</small><p><b class="num">¥1,000</b><span>1 日</span></p></div></div>
+    <div class="gtile store" data-m="locker" tabindex="0"><div class="gview"></div>
+      <div class="gname"><b>STORAGE</b><span>夜間寄存・15 時後受理</span></div>
+      <div class="gprice"><small>宅配櫃台</small><p><b class="num">¥1,500</b><span>1 晚</span></p><p><b class="num">¥2,000</b><span>2 晚</span></p><p><b class="num">¥2,500</b><span>3 晚</span></p><p><b class="num">¥3,500</b><span>10 日</span></p><p><b class="num">¥9,000</b><span>30 日</span></p><small>當天 ¥700（用置物櫃）／¥2,400</small></div></div>
+    <div class="gset"><i></i><div><b>三件組</b><span>板＋靴＋杖</span><b class="num">¥6,500</b><span>1 日</span><b class="num">¥13,000</b><span>2 日</span><em>比分開租省 ¥1,500</em></div><i></i></div>
+  </div>
+  <p class="note" style="margin-top:12px">GALA 官網標準款大人價格（上季 2025-26），今季可能小幅調整。</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2 class="sh"><em>05</em><span class="t">航班資訊</span><i></i><small>FLIGHTS</small></h2>
+  <p class="lede">松山直飛羽田，盡量 18:30 前到以領取周遊券。</p>
+  <div class="scroll"><table class="flights">
+    <thead><tr><th>起飛 → 抵達</th><th>航空公司</th><th>出發</th><th>羽田</th><th>經濟艙單程</th></tr></thead>
+    <tbody id="flights"></tbody>
+  </table></div>
+  <p class="note">1/3 實際班表，價格為 1 位大人經濟艙單程含稅，12/2 查詢的 Google 機票價格，會隨時變動。回程日期還沒定（1/8 後留東京休息）。</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2 class="sh"><em>06</em><span class="t">雪場資訊</span><i></i><small>RESORTS</small></h2>
+  <div class="resorts">
+    <div class="resort">
+      <div class="rhead"><h3>GALA 湯澤</h3><span>GALA YUZAWA</span></div>
+      <div class="rmap" data-r="gala">
+        <div class="rinfo"><b>12/19 – 5/5</b><span>8:00 – 17:00</span><b>¥7,500</b><span>一日券（網路）</span><b>12</b><span>條雪道（南區 4 條停開）</span><b>1 + 8</b><span>纜車＋吊椅（今季運行）</span></div>
+      </div>
+      <p class="rkey"><i class="dg"></i>初級<i class="dr"></i>中級<i class="dk"></i>上級<i class="k2"></i>下山雪道・連接<i class="k3"></i>南區今季停開<i class="k4"></i>纜車・吊椅</p>
+    </div>
+    <div class="resort">
+      <div class="rhead"><h3>石打丸山</h3><span>ISHIUCHI MARUYAMA</span></div>
+      <div class="rmap" data-r="ishi">
+        <div class="rinfo"><b>12/18 – 4/4</b><span>8:30 – 17:00</span><b>¥7,900</b><span>一日券（前日網購）</span><b>23</b><span>條雪道</span><b>1 + 12</b><span>纜車＋吊椅</span></div>
+      </div>
+      <p class="rkey"><i class="dg"></i>初級<i class="dr"></i>中級<i class="dk"></i>上級<i class="k2"></i>連接 GALA<i class="k4"></i>纜車・吊椅</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">山形、雪道與纜車位置為示意，非實際比例。可拖曳旋轉。</p>
+</div></section>
+
+<section class="band sec"><div class="wrap src">
+  <p>資料來源：<a href="https://gala.co.jp/winter/">GALA 湯澤官網</a>、<a href="https://www.jreast.co.jp/zh-CHT/multi/pass/tokyowidepass.html">JR 東京廣域周遊券</a>、<a href="https://www.jreast.co.jp/zh-CHT/multi/pass/purchase_jtp.html">周遊券購票方法</a>、<a href="https://tabiris.com/archives/gala-south/">タビリス：GALA 南區休止</a>、<a href="https://tabiris.com/?p=66745">タビリス：2026-27 雪票</a>、<a href="https://watabi.org/articles/ishiuchi-maruyama-ski-guide">石打丸山攻略</a>、<a href="https://www.jreast.co.jp/th/multi/customer_support/service_center_haneda.html">JR 羽田旅行服務中心</a>。價格與時刻以 12/2 查到的為準，出發前請再確認。</p>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const days=[
+ {d:'1/3',w:'日',t:'抵達羽田',s:'取周遊券，回戶越',items:['落地羽田，入境後到第 3 航廈 2 樓的 JR 東日本旅行服務中心（06:45–20:00）','三人各帶護照正本，一次把兩張周遊券都領好','搭單軌電車或京急回戶越，約 30–40 分','晚上查好隔天的新幹線班次和指定席'],tip:'航班落地最好在 18:30 前，才趕得上服務中心營業時間。'},
+ {d:'1/4',w:'一',t:'滑雪 Day 1',s:'帶板去，傍晚寄存',p:1,ski:1,items:['戶越 → 五反田 → 山手線 → 東京站，搭上越新幹線','買雪場入場票：GALA 湯澤「ゴンドラ＆リフト 1 日券」（纜車＋吊椅一日券，大人），網路價 ¥7,500、窗口 ¥8,000','收工後 15 時起，把兩副板子交給宅配櫃台夜間寄存'],tip:'1/4 是新年假期尾聲，回東京的班次最好先劃位。'},
+ {d:'1/5',w:'二',t:'滑雪 Day 2',s:'輕裝出門',p:1,ski:1,items:['只帶雪衣和小東西出門','到 GALA 先去宅配櫃台取板','滑中央、北區，熟悉雪道','下山雪道有開就直接滑回車站','傍晚再把板子寄回櫃台'],tip:'早上 6 點看 GALA 官網營運資訊。'},
+ {d:'1/6',w:'三',t:'滑雪 Day 3',s:'照前一天的流程',p:1,ski:1,items:['照前一天的流程：取板、滑雪、寄板','晚上查好 1/7 的班次'],tip:'累了可以早點收工，後面還有兩天。'},
+ {d:'1/7',w:'四',t:'滑雪 Day 4',s:'照前一天的流程',p:2,ski:1,items:['照前一天的流程：取板、滑雪、寄板','晚上查好 1/8 的班次'],tip:'累了可以早點收工，明天是最後一天。'},
+ {d:'1/8',w:'五',t:'滑雪 Day 5',s:'取回板子，帶回東京',p:2,ski:1,items:['最後一天，取回寄存的板子','租借的裝備 17:45 前歸還','收工後帶板搭新幹線回東京','回戶越休息'],tip:'板子要帶回家，收工可以早一點，避開 4–6 點的人潮。'}];
+document.getElementById('days').innerHTML=days.map(x=>`<div class="day${x.p?' p'+x.p:''}" tabindex="0"><div class="d">${x.d}</div><div class="w">週${x.w}</div><div class="t">${x.t}</div><div class="s">${x.s}</div><div class="more"><ul>${x.items.map(i=>`<li>${i}</li>`).join('')}</ul><div class="tip">${x.tip}</div></div><div class="hint">看細項 →</div></div>`).join('');
+
+
+
+const plans=[
+ {n:'當日來回（我們的方案）',parts:[['周遊券 ×2',32000,'var(--pink)'],['雪票 ×5',37500,'var(--sky)']]},
+ {n:'住湯澤 4 晚（比較用）',parts:[['新幹線來回',12500,'#7a8b99'],['雪票 ×5',37500,'var(--sky)'],['住宿 4 晚',40000,'var(--cedar)']]}];
+const max=Math.max(...plans.map(p=>p.parts.reduce((a,b)=>a+b[1],0)));
+const yen=v=>'¥'+v.toLocaleString('en-US');
+{const tot=p=>p.parts.reduce((a,b)=>a+b[1],0),p0=plans[0],p1=plans[1],t0=tot(p0),t1=tot(p1),diff=t1-t0;
+const BH=matchMedia('(max-width:760px)').matches?220:270,COL={'周遊券 ×2':'linear-gradient(180deg,rgba(52,96,240,.78),rgba(34,66,200,.58));box-shadow:inset 0 0 0 1px #4a74ff','雪票 ×5':'repeating-linear-gradient(135deg,rgba(120,150,255,.38) 0 1px,transparent 1px 7px),rgba(30,52,160,.66);box-shadow:inset 0 0 0 1px #3a62e0','新幹線來回':'rgba(70,88,124,.6);box-shadow:inset 0 0 0 1px #56688a','住宿 4 晚':'repeating-linear-gradient(45deg,rgba(150,165,195,.32) 0 1px,transparent 1px 7px),rgba(46,60,90,.68);box-shadow:inset 0 0 0 1px #56688a'};
+const tower=(p,cls)=>`<div class="tw ${cls}"><div class="twtot num">${yen(tot(p))}</div><div class="twbar" style="--px:${Math.round(BH*tot(p)/t1)}px">${p.parts.slice().reverse().map(x=>`<div class="twseg" style="flex:${x[1]};background:${COL[x[0]]}"><span>${x[0]}</span><b class="num">${yen(x[1])}</b></div>`).join('')}</div><div class="twname">${cls==='a'?'當日來回':'住湯澤 4 晚'}<small>${cls==='a'?'我們的方案':'比較用'}</small></div></div>`;
+document.getElementById('bars').innerHTML=`<div class="budget">
+ <div class="bleft"><div class="bbig num">${yen(t0)}</div><div class="bcap">每人・5 天交通＋雪票</div>
+  <ul class="blist">${p0.parts.map(x=>`<li><i style="background:${COL[x[0]]}"></i><span>${x[0]}</span><b class="num">${yen(x[1])}</b></li>`).join('')}</ul>
+  <div class="bsave"><span>比住湯澤省</span><b class="num">${yen(diff)}</b></div></div>
+ <div class="bchart">${tower(p0,'a')}<div class="bgap" style="--p0:${Math.round(BH*t0/t1)}px"><span class="num">+${yen(diff)}</span></div>${tower(p1,'b')}</div></div>`;
+const bc=document.querySelector('.budget');if(bc){if(matchMedia('(prefers-reduced-motion: reduce)').matches)bc.classList.add('in');else new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){bc.classList.add('in');o.disconnect()}},{threshold:.3}).observe(bc)}}
+
+
+
+const fl=[
+ ['07:15 → 11:00','長榮航空','松山','T3',17467],
+ ['09:00 → 12:50','中華航空','松山','T3',16017],
+ ['09:10 → 13:00','日本航空','松山','T3',20514]];
+document.getElementById('flights').innerHTML=fl.map(f=>`<tr><td class="num">${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td><td class="num">NT$${f[4].toLocaleString('en-US')}</td></tr>`).join('');
+
+
+
+{const hs=[...document.querySelectorAll('.sec h2')],rail=document.getElementById('rail'),ol=rail.querySelector('ol'),fill=document.getElementById('railFill');
+const short={'住宿到雪場用時約 2 小時':'交通時間'};
+hs.forEach((h,i)=>{h.id=h.id||'s'+i;const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;const dot=document.createElement('i'),lab=document.createElement('span');const nm=(h.querySelector('.t')||h).textContent;lab.textContent=short[nm]||nm;a.append(dot,lab);a.addEventListener('click',e=>{e.preventDefault();h.scrollIntoView({behavior:'smooth',block:'start'})});li.append(a);ol.append(li)});
+const links=[...ol.querySelectorAll('a')];
+const upd=()=>{const y=innerHeight*.4;let k=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<y)k=i});
+ links.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)});
+ rail.classList.toggle('off',scrollY<innerHeight*.5);
+ if(links.length>1){const f=links[0].getBoundingClientRect(),l=links[links.length-1].getBoundingClientRect(),span=l.top-f.top;let frac=0;
+  if(k>=0){const a=hs[k].getBoundingClientRect().top,b=k<hs.length-1?hs[k+1].getBoundingClientRect().top:a+innerHeight;frac=Math.min(1,Math.max(0,(y-a)/Math.max(1,b-a)))}
+  const cur=k<0?0:(links[k].getBoundingClientRect().top-f.top)+(k<links.length-1?(links[k+1].getBoundingClientRect().top-links[k].getBoundingClientRect().top)*frac:0);
+  fill.style.height=Math.min(span,cur)+'px'}};
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();}
+const box=document.getElementById('scene');
+if(!window.THREE){box.insertAdjacentHTML('beforeend','<p class="note" style="position:absolute;inset:auto 0 45% 0;text-align:center">3D 模型載入失敗，請重新整理頁面。</p>')}else{
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0),reduce=false;
+const R=new T.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.physicallyCorrectLights=true;R.setClearColor(0x000000,0);
+box.prepend(R.domElement);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,50);
+const pm=new T.PMREMGenerator(R),es=new T.Scene();es.background=new T.Color(0x3d6f9e);
+const pl=(w,h,pos,rot,c,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(...pos);m.rotation.set(...rot);es.add(m)};
+pl(30,30,[0,-3,0],[Math.PI/2,0,0],0xdfe6ee,.6);pl(2.5,2.5,[5,7,4],[-.8,.6,0],0xfff3e0,4);
+S.environment=pm.fromScene(es,.02).texture;
+S.add(new T.HemisphereLight(0x9cc8f5,0xe9eef3,.7));
+const sun=new T.DirectionalLight(0xfff1dc,3.4);sun.position.set(3,5,3.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-1.3,right:1.3,top:1.3,bottom:-1.3,near:1,far:15});sun.shadow.bias=-.0004;sun.shadow.normalBias=.012;S.add(sun);
+const bounce=new T.DirectionalLight(0xe4eefc,.9);bounce.position.set(-1,-4,1.5);S.add(bounce);
+const rimL=new T.DirectionalLight(0xffffff,1.2);rimL.position.set(-3,2,-4);S.add(rimL);
+const ctex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();t.draw=()=>{fn(c.getContext('2d'),w,h);t.needsUpdate=true};t.draw();return t};
+const topTex=ctex(2048,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);
+ [[0,'#e2334e'],[.1,'#b8284a'],[.17,'#1d2d52'],[.83,'#1d2d52'],[.9,'#b8284a'],[1,'#e2334e']].forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.fillStyle='rgba(120,190,255,.55)';for(let i=0;i<5;i++){const x=w*.22+i*34;g.beginPath();g.moveTo(x,0);g.lineTo(x+18,0);g.lineTo(x-22,h);g.lineTo(x-40,h);g.fill()}
+ g.font='700 40px "Space Grotesk",sans-serif';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('YUZAWA',w*.6,h/2);
+ g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,6,w,2);g.fillRect(0,h-8,w,2)});
+const sideTex=ctex(512,16,(g,w,h)=>{g.fillStyle='#1b1f25';g.fillRect(0,0,w,h);g.fillStyle='#b6bdc4';g.fillRect(0,h*.75,w,h*.25)});
+document.fonts&&document.fonts.ready.then(()=>topTex.draw());
+const std=o=>new T.MeshStandardMaterial(o),phys=o=>new T.MeshPhysicalMaterial(o);
+const jacket=phys({color:0xc7820f,roughness:.78,sheen:.3,sheenRoughness:.6,sheenColor:new T.Color(0xe9b44c)});
+const pants=phys({color:0x111215,roughness:.88,sheen:.25,sheenRoughness:.7,sheenColor:new T.Color(0x30353c)});
+const black=std({color:0x0c0d0f,roughness:.6}),helmetM=phys({color:0x111316,roughness:.5,clearcoat:.5,clearcoatRoughness:.35});
+const lens=phys({color:0x16202c,metalness:.9,roughness:.06,clearcoat:1}),strapM=std({color:0x1c1f23,roughness:.85});
+const glove=phys({color:0x101113,roughness:.62,sheen:.5,sheenRoughness:.45,sheenColor:new T.Color(0x4d535b)}),gloveTrim=std({color:0x2a2e34,roughness:.5});
+const poleM=std({color:0x2d3238,metalness:.85,roughness:.3}),gripM=std({color:0x0c0d0f,roughness:.7}),bootM=phys({color:0x1b2026,roughness:.35,clearcoat:1}),metal=std({color:0xc9cfd5,metalness:1,roughness:.3});
+const topM=phys({map:topTex,roughness:.35,clearcoat:1,clearcoatRoughness:.1}),sideM=std({map:sideTex,roughness:.4,metalness:.4}),baseM=std({color:0x0e1013,roughness:.5});
+const neckM=std({color:0x0c0d0f}),frameM=std({color:0x0c0d0f});
+const rig=new T.Group();
+const add=(m,parent)=>{(parent||rig).add(m);return m};
+const capAlong=(r,len,mat)=>{const m=new T.Mesh(new T.CapsuleGeometry(r,Math.max(.001,len),10,20),mat);m.rotation.z=-Math.PI/2;return m};
+const limb=(a,b,r,mat,sz)=>{const d=b.clone().sub(a),m=new T.Mesh(new T.CapsuleGeometry(r,Math.max(.001,d.length()),10,20),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UP,d.normalize());if(sz)m.scale.set(...sz);return add(m)};
+const ball=(p,r,mat,s)=>{const m=new T.Mesh(new T.SphereGeometry(r,32,24),mat);m.position.copy(p);if(s)m.scale.set(...s);return add(m)};
+const rbox=(w,h,d,r)=>{const sh=new T.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);const g=new T.ExtrudeGeometry(sh,{depth:Math.max(.001,d-r),bevelEnabled:true,bevelThickness:r/2,bevelSize:r/2,bevelSegments:4,curveSegments:8});g.translate(0,0,-(d-r)/2);return g};
+const frame=(x,y,z)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
+/* body pose after the photo: deep tuck, crossed skis */
+const P=V(0,0,0),N=V(.23,.54,-.01),H=V(.345,.72,.01),SL=V(.2,.48,.19),SR=V(.25,.42,-.2);
+const HL=V(.02,-.03,.11),HR=V(.02,-.03,-.11);
+const tq=new T.Group(),tdir=N.clone().sub(P).normalize();
+const torso=new T.Mesh(new T.CapsuleGeometry(.215,N.distanceTo(P)*.7,16,32),jacket);torso.scale.set(1,1,1.3);tq.add(torso);
+tq.position.copy(P).add(N).multiplyScalar(.5);tq.quaternion.setFromUnitVectors(UP,tdir);add(tq);
+ball(V(.08,.6,0),.15,jacket,[1,.8,1.32]);ball(V(.02,-.02,0),.195,jacket,[1,.72,1.28]);
+limb(N,H,.07,neckM);limb(N.clone().lerp(H,.08),N.clone().lerp(H,.38),.095,jacket);
+const head=add(new T.Group());head.position.copy(H);head.lookAt(V(.9,.25,.05));
+const bala=new T.Mesh(new T.SphereGeometry(.105,40,30),neckM);bala.scale.set(.95,1.12,1.05);bala.position.y=-.012;head.add(bala);
+const shell=new T.Mesh(new T.SphereGeometry(.138,56,36,0,Math.PI*2,0,1.78),helmetM);shell.scale.set(1,1.04,1.13);shell.rotation.x=-.34;shell.position.set(0,.014,-.01);head.add(shell);
+const lip=new T.Mesh(new T.TorusGeometry(.138*Math.sin(1.78),.006,8,64),helmetM);lip.rotation.x=Math.PI/2;lip.position.y=.138*Math.cos(1.78);const lipG=new T.Group();lipG.add(lip);lipG.scale.set(1,1.04,1.13);lipG.rotation.x=-.34;lipG.position.set(0,.014,-.01);head.add(lipG);
+[-.04,0,.04].forEach(x=>{const r=new T.Mesh(new T.CapsuleGeometry(.007,.09,6,10),helmetM);r.rotation.x=Math.PI/2-.2;r.position.set(x,.142,-.01);head.add(r)});
+[-1,1].forEach(sd=>{const e=new T.Mesh(new T.CapsuleGeometry(.03,.025,8,16),helmetM);e.scale.set(.5,1,1);e.position.set(sd*.13,-.05,-.01);head.add(e)});
+const bend=(geo,Rr)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Rr+z,a=x/Rr;p.setX(i,r*Math.sin(a));p.setZ(i,r*Math.cos(a))}geo.computeVertexNormals();return geo};
+const gF=new T.Mesh(bend(new T.BoxGeometry(.235,.084,.03,32,4,2),.146),frameM);gF.position.y=-.03;head.add(gF);
+const gL=new T.Mesh(bend(new T.BoxGeometry(.21,.062,.008,32,4,1),.164),lens);gL.position.y=-.03;head.add(gL);
+const st=new T.Mesh(new T.CylinderGeometry(.152,.152,.04,56,1,true,1.15,2*Math.PI-2.3),strapM);st.scale.set(1,1,1.12);st.position.y=-.03;head.add(st);
+limb(HL,HR,.13,pants);
+
+const L=1.72,Th=.022,Wd=.105;
+const skiGeo=()=>{const g=new T.BoxGeometry(L,Th,Wd,160,1,8),p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y0=p.getY(i),z=p.getZ(i),u=x/L+.5,e=Math.abs(u-.5)*2;
+  let w=.9+.1*Math.cos(Math.PI*2*u);if(e>.9){const k=(e-.9)/.1;w*=Math.sqrt(Math.max(0,1-k*k))*.85+.15}
+  let lift=0;if(e>.82){const k=(e-.82)/.18;lift=.065*k*k}
+  p.setXYZ(i,x-lift*.3*Math.sign(x),y0*(.55+.45*Math.cos(Math.PI*(u-.5)))+lift,z*w)}
+ g.computeVertexNormals();return g};
+/* realistic alpine boot (generic, no branding): glossy lower shell, matte cuff, grey frame, BOA dial with cable,
+   two cuff buckles (textured lever, chrome bail, orange micro-adjust barrel, ladder catch), woven power strap, liner, rubber lugs.
+   local frame: +x toe, +y up, sd = lateral side (+z or -z) */
+const shellG=phys({color:0x0b0d10,roughness:.16,clearcoat:1,clearcoatRoughness:.04}),cuffMat=phys({color:0x16181c,roughness:.52,clearcoat:.25,clearcoatRoughness:.45});
+const greyP=phys({color:0x7f8891,roughness:.28,clearcoat:.8}),chrome=std({color:0xeef2f6,metalness:1,roughness:.1}),orange=phys({color:0xff4a26,roughness:.32,clearcoat:.6});
+const lugM=std({color:0x5c6269,roughness:.92}),linerM=std({color:0x23262a,roughness:.95}),leverM=phys({color:0x111316,roughness:.45,clearcoat:.4});
+const strapTex=ctex(512,48,(g,w,h)=>{g.fillStyle='#2a2d32';g.fillRect(0,0,w,h);for(let y=3;y<h-3;y+=3){g.fillStyle=`rgba(230,235,240,${.12+.18*Math.abs(Math.sin(y*.7))})`;g.fillRect(0,y,w,1.2)}
+ g.fillStyle='#ff4a26';g.beginPath();g.moveTo(w*.42,h*.2);g.lineTo(w*.5,h*.2);g.lineTo(w*.46,h*.8);g.lineTo(w*.38,h*.8);g.fill();g.fillStyle='#14161a';g.fillRect(0,0,w,3);g.fillRect(0,h-3,w,3)});
+const strapM2=std({map:strapTex,roughness:.85});
+const extr=(f,d,bev,round)=>{const s=new T.Shape();f(s);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.9,bevelSegments:5,curveSegments:20});g.translate(0,0,-d/2);
+ if(round){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);if(x>.07){const k=Math.min(1,(x-.07)/.1);p.setZ(i,p.getZ(i)*(1-.42*k*k))}}g.computeVertexNormals()}return g};
+const tube=(pts,r,mat)=>new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),48,r,8,false),mat);
+const at=(m,x,y,z,rx,ry,rz)=>{m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);return m};
+const bootBuild=sd=>{const b=new T.Group();
+ b.add(at(new T.Mesh(rbox(.29,.018,.098,.008),black),.005,.037,0));
+ b.add(at(new T.Mesh(rbox(.075,.03,.1,.012),lugM),.125,.026,0));b.add(at(new T.Mesh(rbox(.085,.034,.1,.012),lugM),-.112,.028,0));
+ for(let i=0;i<5;i++)b.add(at(new T.Mesh(new T.BoxGeometry(.006,.008,.1),black),.1+i*.013,.012,0));
+ b.add(new T.Mesh(extr(s=>{s.moveTo(-.13,.045);s.lineTo(.12,.045);s.quadraticCurveTo(.168,.045,.164,.08);s.quadraticCurveTo(.158,.112,.11,.125);s.quadraticCurveTo(.055,.14,.035,.2);s.lineTo(.025,.215);s.lineTo(-.11,.2);s.quadraticCurveTo(-.15,.19,-.152,.14);s.quadraticCurveTo(-.156,.07,-.13,.045)},.1,.02,true),shellG));
+ b.add(new T.Mesh(extr(s=>{s.moveTo(-.138,.13);s.quadraticCurveTo(-.02,.118,.038,.15);s.quadraticCurveTo(.064,.24,.056,.318);s.lineTo(-.112,.326);s.quadraticCurveTo(-.152,.28,-.15,.2);s.quadraticCurveTo(-.148,.15,-.138,.13)},.112,.018,false),cuffMat));
+ [1,-1].forEach(k=>{const pz=k*sd;b.add(at(new T.Mesh(extr(s=>{s.moveTo(-.135,.058);s.lineTo(-.02,.058);s.lineTo(-.045,.075);s.lineTo(-.09,.08);s.lineTo(-.075,.15);s.lineTo(-.1,.19);s.lineTo(-.14,.16);s.lineTo(-.145,.09)},.004,.002,false),greyP),0,0,pz*.073));
+  const rv=at(new T.Mesh(new T.CylinderGeometry(.014,.014,.008,24),greyP),-.072,.155,pz*.079,Math.PI/2);b.add(rv);b.add(at(new T.Mesh(new T.CylinderGeometry(.006,.006,.01,16),black),-.072,.155,pz*.082,Math.PI/2))});
+ const dial=new T.Group();dial.position.set(.03,.115,sd*.074);b.add(dial);
+ dial.add(at(new T.Mesh(new T.CylinderGeometry(.025,.026,.014,32),greyP),0,0,sd*.006,Math.PI/2));
+ for(let i=0;i<22;i++){const a=i/22*Math.PI*2;dial.add(at(new T.Mesh(new T.BoxGeometry(.004,.004,.012),leverM),Math.cos(a)*.026,Math.sin(a)*.026,sd*.007,0,0,a))}
+ dial.add(at(new T.Mesh(new T.CylinderGeometry(.017,.017,.004,28),leverM),0,0,sd*.014,Math.PI/2));
+ b.add(tube([[.05,.124,sd*.072],[.08,.133,sd*.062],[.1,.139,sd*.035],[.112,.141,0],[.1,.139,-sd*.035],[.08,.133,-sd*.062]],.0018,chrome));
+ [[.08,.134,sd*.064],[.08,.134,-sd*.064],[.108,.14,sd*.02]].forEach(p=>b.add(at(new T.Mesh(rbox(.016,.01,.012,.004),leverM),...p)));
+ b.add(at(new T.Mesh(new T.BoxGeometry(.06,.003,.002),orange),.075,.088,sd*.072,0,0,-.22));
+ [.205,.262].forEach(y=>{const k=new T.Group();k.position.set(-.088,y,sd*.077);b.add(k);const z=v=>sd*v;
+  k.add(at(new T.Mesh(rbox(.024,.028,.012,.004),leverM),0,0,0));
+  k.add(at(new T.Mesh(rbox(.062,.024,.01,.005),leverM),.034,0,z(.005),0,0,.04));
+  for(let i=0;i<5;i++)k.add(at(new T.Mesh(new T.BoxGeometry(.003,.018,.002),greyP),.016+i*.006,0,z(.011)));
+  k.add(at(new T.Mesh(new T.CylinderGeometry(.0058,.0058,.022,16),orange),.068,0,z(.007)));
+  [-1,1].forEach(q=>k.add(at(new T.Mesh(new T.CylinderGeometry(.0028,.0028,.008,10),chrome),.068,q*.014,z(.007))));
+  k.add(tube([[.066,-.01,z(.006)],[.09,-.012,z(.004)],[.114,-.007,z(.001)],[.118,0,0],[.114,.007,z(.001)],[.09,.012,z(.004)],[.066,.01,z(.006)]],.0023,chrome));
+  k.add(at(new T.Mesh(rbox(.03,.034,.012,.004),leverM),.122,0,z(-.002)));
+  for(let i=0;i<4;i++)k.add(at(new T.Mesh(new T.BoxGeometry(.026,.003,.004),greyP),.122,-.012+i*.008,z(.005)))});
+ b.add(at(new T.Mesh(new T.CylinderGeometry(.077,.077,.032,48,1,true),strapM2),-.046,.297,0));b.children[b.children.length-1].scale.set(1.27,1,1.02);
+ b.add(at(new T.Mesh(rbox(.022,.03,.012,.004),chrome),.04,.297,sd*.06,0,sd*.6,0));
+ const col=at(new T.Mesh(new T.CylinderGeometry(.06,.064,.06,32,1,true),linerM),-.05,.345,0);col.scale.set(1.25,1,1.1);b.add(col);
+ b.add(new T.Mesh(extr(s=>{s.moveTo(.015,.25);s.quadraticCurveTo(.08,.29,.074,.375);s.lineTo(.04,.385);s.lineTo(.02,.3)},.06,.012,false),linerM));
+ b.add(at(new T.Mesh(new T.TorusGeometry(.018,.005,8,20,Math.PI),strapM2),-.138,.372,0,0,Math.PI/2,0));
+ return b};
+const skiOn=(ankle,knee,dir)=>{dir=dir.clone().normalize();const sh=knee.clone().sub(ankle);const n=sh.sub(dir.clone().multiplyScalar(sh.dot(dir))).normalize(),zz=V().crossVectors(dir,n);
+ const g=add(new T.Group());g.quaternion.copy(frame(dir,n,zz));const c=ankle.clone().sub(n.clone().multiplyScalar(.15)).add(dir.clone().multiplyScalar(-.02));g.position.copy(c);
+ g.add(new T.Mesh(skiGeo(),[sideM,sideM,topM,baseM,sideM,sideM]));
+ const sd=(zz.z*ankle.z>0)?1:-1;
+ g.add(at(new T.Mesh(rbox(.5,.012,.08,.005),black),.03,.017,0));
+ g.add(at(new T.Mesh(rbox(.07,.05,.095,.015),metal),.265,.04,0));g.add(at(new T.Mesh(rbox(.04,.02,.1,.008),orange),.29,.065,0));
+ g.add(at(new T.Mesh(rbox(.1,.06,.095,.02),black),-.165,.045,0));g.add(at(new T.Mesh(rbox(.11,.015,.05,.006),orange),-.215,.077,0,0,0,.3));
+ const bt=bootBuild(sd);bt.position.set(.055,.0,0);g.add(bt);
+ return {c,dir,n,zz}};
+/* feet point forward (+x), square to the shin, toed in a little so the tips cross in front */
+/* X under the feet like the reference photo: left ski low, toed in; right ski crosses over it just past the left toe, its binding right above the crossing, tip rising */
+const ortho=(v,d)=>v.clone().sub(d.clone().multiplyScalar(v.dot(d))).normalize();
+const legIK=(Hp,A,hint)=>{let a=.37,b=.41;const d=A.clone().sub(Hp),dist=d.length(),u=d.clone().normalize();if(dist>a+b-.005){const k=(dist+.005)/(a+b);a*=k;b*=k}const al=(a*a-b*b+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,a*a-al*al));return Hp.clone().add(u.clone().multiplyScalar(al)).add(ortho(hint,u).multiplyScalar(h))};
+const dA=V(Math.cos(.72),-.1,-Math.sin(.72)).normalize(),dB=V(Math.cos(.72),.2,Math.sin(.72)).normalize();
+const CA=V(.15,-.4,.04),nA=ortho(V(.12,1,.05),dA),nB=ortho(V(.1,1,-.05),dB);
+const CB=CA.clone().add(dA.clone().multiplyScalar(.34)).add(nA.clone().multiplyScalar(.03));
+const AL=CA.clone().add(nA.clone().multiplyScalar(.15)).add(dA.clone().multiplyScalar(.02)),AR=CB.clone().add(nB.clone().multiplyScalar(.15)).add(dB.clone().multiplyScalar(.02));
+const KL=legIK(HL,AL,V(1,.4,.2)),KR=legIK(HR,AR,V(1,.4,-.2));
+const skiLeft=skiOn(AL,AL.clone().add(nA.clone().multiplyScalar(.4)),dA),skiRight=skiOn(AR,AR.clone().add(nB.clone().multiplyScalar(.4)),dB);
+limb(HL,KL,.124,pants);limb(HR,KR,.124,pants);
+[[KL,AL,skiLeft],[KR,AR,skiRight]].forEach(([k,a,s])=>{const top=a.clone().add(s.n.clone().multiplyScalar(.205));limb(k,top,.11,pants);const fl=new T.Mesh(new T.CylinderGeometry(.118,.112,.05,40,1,true),pants);fl.position.copy(top);fl.quaternion.setFromUnitVectors(UP,s.n);add(fl)});
+/* detailed glove: gauntlet, palm, knuckles, four three-joint fingers, two-joint thumb.
+   local frame: +x toward fingertips, +y back of hand, fingers curl toward -y */
+const hand=(curl,thumbSide,thumbCurl)=>{const g=new T.Group();
+ const cuff=new T.Mesh(new T.CylinderGeometry(.047,.042,.085,28),glove);cuff.rotation.z=Math.PI/2;cuff.position.x=-.05;g.add(cuff);
+ const band=new T.Mesh(new T.TorusGeometry(.047,.005,8,28),gloveTrim);band.rotation.y=Math.PI/2;band.position.x=-.092;g.add(band);
+ const wrist=new T.Mesh(new T.CylinderGeometry(.036,.04,.03,24),gloveTrim);wrist.rotation.z=Math.PI/2;wrist.position.x=-.004;g.add(wrist);
+ const palm=new T.Mesh(rbox(.088,.034,.084,.015),glove);palm.position.set(.042,-.002,0);g.add(palm);
+ const pad=new T.Mesh(new T.SphereGeometry(.03,20,14),glove);pad.scale.set(1.3,.55,1.2);pad.position.set(.035,-.016,thumbSide*.012);g.add(pad);
+ const fz=[.03,.01,-.01,-.03].map(z=>z*thumbSide),fl=[[.039,.027,.022],[.043,.029,.023],[.041,.028,.022],[.032,.022,.019]],fr=[.0108,.0108,.0104,.0095],fx=[.084,.088,.086,.08];
+ fz.forEach((z,i)=>{const kn=new T.Mesh(new T.SphereGeometry(fr[i]*1.15,14,10),glove);kn.position.set(fx[i],.006,z);g.add(kn);
+  let parent=new T.Group();parent.position.set(fx[i],.003,z);parent.rotation.y=-(z/.03)*.05;g.add(parent);
+  fl[i].forEach((len,k)=>{const seg=new T.Group();seg.rotation.z=-curl[k];parent.add(seg);const r=fr[i]*(1-k*.08);const m=capAlong(r,len-r,glove);m.position.x=len/2;seg.add(m);
+   const nx=new T.Group();nx.position.x=len;seg.add(nx);parent=nx})});
+ const tb=new T.Group();tb.position.set(.018,-.014,thumbSide*.04);tb.rotation.set(thumbSide*-.5,thumbSide*-.75,-.35);g.add(tb);
+ const tm=new T.Mesh(new T.SphereGeometry(.017,16,12),glove);tm.scale.set(1.6,1,1);tm.position.x=.012;tb.add(tm);
+ let tp=new T.Group();tp.position.x=.028;tb.add(tp);
+ [.034,.028].forEach((len,k)=>{const seg=new T.Group();seg.rotation.z=-thumbCurl[k];tp.add(seg);const m=capAlong(.0125,len-.012,glove);m.position.x=len/2;seg.add(m);const nx=new T.Group();nx.position.x=len;seg.add(nx);tp=nx});
+ return g};
+/* two-bone arm: shoulder to wrist, elbow pushed toward a hint direction */
+const arm=(Sh,W,hint)=>{let a=.37,b=.35;const d=W.clone().sub(Sh),dist=d.length(),u=d.clone().normalize();if(dist>a+b-.005){const k=(dist+.005)/(a+b);a*=k;b*=k}
+ const along=(a*a-b*b+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,a*a-along*along));const perp=hint.clone().sub(u.clone().multiplyScalar(hint.dot(u))).normalize();
+ const E=Sh.clone().add(u.multiplyScalar(along)).add(perp.multiplyScalar(h));
+ limb(Sh,E,.1,jacket);limb(E,W,.088,jacket);return E};
+/* right hand grabs the right ski on the edge nearest the body, fingers wrapping under the base */
+{const s=skiRight;const pick=t=>s.c.clone().add(s.dir.clone().multiplyScalar(t));const t=-.34;
+ const sgn=SR.clone().sub(s.c).dot(s.zz)>0?1:-1,e=s.zz.clone().multiplyScalar(sgn);
+ const xh=s.n.clone().negate(),yh=e.clone(),zh=V().crossVectors(xh,yh);
+ const W=pick(t).add(e.clone().multiplyScalar(Wd/2+.034)).add(s.n.clone().multiplyScalar(.072));
+ arm(SR,W.clone().sub(xh.clone().multiplyScalar(.03)),V(-.35,.25,-1));
+ const h=hand([.35,1.05,.95],1,[.35,.5]);h.quaternion.copy(frame(xh,yh,zh));h.position.copy(W);add(h)}
+/* left arm thrown out for balance, fist around the pole grip */
+{const W=SL.clone().add(V(-.12,.3,.95).normalize().multiplyScalar(.66)),pd=V(-.3,-.72,.5).normalize();
+ const E=arm(SL,W,V(-.25,-.7,.1));const xh0=W.clone().sub(E).normalize(),zh=pd.clone(),xh=xh0.sub(zh.clone().multiplyScalar(xh0.dot(zh))).normalize(),yh=V().crossVectors(zh,xh);
+ const h=hand([1.3,1.65,1.35],-1,[.95,.8]);h.quaternion.copy(frame(xh,yh,zh));h.position.copy(W);add(h);
+ const gc=W.clone().add(xh.clone().multiplyScalar(.068)).add(yh.clone().multiplyScalar(-.028));
+ const len=1.12,top=gc.clone().sub(pd.clone().multiplyScalar(.09)),tip=gc.clone().add(pd.clone().multiplyScalar(len));
+ const sh=new T.Mesh(new T.CylinderGeometry(.008,.006,top.distanceTo(tip),12),poleM);sh.position.copy(top).add(tip).multiplyScalar(.5);sh.quaternion.setFromUnitVectors(UP,pd);add(sh);
+ const gr=new T.Mesh(new T.CylinderGeometry(.022,.02,.15,24),gripM);gr.position.copy(gc);gr.quaternion.setFromUnitVectors(UP,pd);add(gr);
+ for(let i=0;i<4;i++){const rr=new T.Mesh(new T.TorusGeometry(.0225,.003,6,24),gripM);rr.position.copy(gc).add(pd.clone().multiplyScalar(-.045+i*.03));rr.quaternion.setFromUnitVectors(V(0,0,1),pd);add(rr)}
+ const knob=new T.Mesh(new T.SphereGeometry(.027,20,14),gripM);knob.scale.set(1,.6,1);knob.position.copy(gc).sub(pd.clone().multiplyScalar(.085));knob.quaternion.setFromUnitVectors(UP,pd);add(knob);
+ const strapL=new T.Mesh(new T.TorusGeometry(.046,.0045,8,32),gripM);strapL.quaternion.copy(frame(xh,pd,V().crossVectors(xh,pd)));strapL.position.copy(gc).sub(pd.clone().multiplyScalar(.09)).sub(xh.clone().multiplyScalar(.035));add(strapL);
+ const bk=new T.Mesh(new T.CylinderGeometry(.035,.035,.006,20),gripM);bk.position.copy(tip).sub(pd.clone().multiplyScalar(.07));bk.quaternion.setFromUnitVectors(UP,pd);add(bk)}
+/* hologram: one grid in body space shared by every part, so joints read as one surface; depth pre-pass hides inner overlaps */
+const probe=document.createElement('span');probe.style.cssText='color:var(--holo);display:none';box.appendChild(probe);
+const holoC=new T.Color(),HU={uT:{value:0},uInv:{value:new T.Matrix4()}};
+const setHolo=()=>{const m=getComputedStyle(probe).color.match(/[\d.]+/g);if(m)holoC.setRGB(m[0]/255,m[1]/255,m[2]/255).convertSRGBToLinear()};setHolo();
+new MutationObserver(setHolo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setHolo);
+const HV='uniform mat4 uInv;varying vec3 vP;varying vec3 vNl;varying vec3 vN;varying vec3 vV;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=(uInv*w).xyz;vNl=normalize(mat3(uInv*modelMatrix)*normal);vec4 mv=viewMatrix*w;vV=normalize(-mv.xyz);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}';
+const HF='uniform vec3 uC;uniform float uT;uniform float uCell;varying vec3 vP;varying vec3 vNl;varying vec3 vN;varying vec3 vV;float ln(float v){float q=v/uCell;return 1.-smoothstep(0.,1.25,abs(fract(q-.5)-.5)/max(fwidth(q),1e-4));}void main(){vec3 n=abs(normalize(vNl));float l=max(max(ln(vP.x)*(1.-smoothstep(.7,.97,n.x)),ln(vP.y)*(1.-smoothstep(.7,.97,n.y))),ln(vP.z)*(1.-smoothstep(.7,.97,n.z)));float fr=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.4);float scan=exp(-pow((vP.y-(mod(uT*.35,2.6)-1.3))*10.,2.));float a=clamp(l*.95+fr*.55+scan*.22+.05,0.,1.);gl_FragColor=vec4(uC*(.7+l*.55+fr*.8+scan*.8),a);}';
+const holoMat=new T.ShaderMaterial({uniforms:{uC:{value:holoC},uT:HU.uT,uInv:HU.uInv,uCell:{value:.034}},vertexShader:HV,fragmentShader:HF,transparent:true,depthWrite:false,extensions:{derivatives:true}});
+const HVp=HV.replace('vec4 w=modelMatrix*vec4(position,1.);','vec3 ps=position+normal*uPuff*(.55+.45*sin(position.y*uF));vec4 w=modelMatrix*vec4(ps,1.);').replace('uniform mat4 uInv;','uniform mat4 uInv;uniform float uPuff;uniform float uF;');
+const puffMat=(a,f)=>new T.ShaderMaterial({uniforms:{uC:{value:holoC},uT:HU.uT,uInv:HU.uInv,uCell:{value:.034},uPuff:{value:a},uF:{value:f}},vertexShader:HVp,fragmentShader:HF,transparent:true,depthWrite:false,extensions:{derivatives:true}});
+const jacketH=puffMat(.011,120),pantsH=puffMat(.006,170);
+/* gear in hologram too: finer grid plus crisp edge lines so buckles, dial, bindings and grips stay readable */
+const gearMat=(c,cell)=>new T.ShaderMaterial({uniforms:{uC:{value:c},uT:HU.uT,uInv:HU.uInv,uCell:{value:cell}},vertexShader:HV,fragmentShader:HF,transparent:true,depthWrite:false,extensions:{derivatives:true}});
+const gearH=gearMat(holoC,.028);
+const lineM=new T.LineBasicMaterial({color:holoC,transparent:true,opacity:.85});
+const depthMat=new T.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const personMats=new Set([jacket,pants,neckM,helmetM,lens,strapM,glove,gloveTrim,frameM]),all=[];
+rig.traverse(m=>{if(m.isMesh)all.push(m)});
+all.forEach(m=>{const o=m.material,isP=personMats.has(o);const d=new T.Mesh(m.geometry,depthMat);d.renderOrder=1;m.add(d);
+ m.material=isP?(o===jacket?jacketH:o===pants?pantsH:holoMat):gearH;m.renderOrder=2;m.castShadow=false;m.receiveShadow=false;
+ if(!isP){const e=new T.LineSegments(new T.EdgesGeometry(m.geometry,28),lineM);e.renderOrder=3;m.add(e)}});
+const bb=new T.Box3().setFromObject(rig),ctr=bb.getCenter(V());rig.position.sub(ctr);
+const spin=new T.Group();spin.add(rig);S.add(spin);
+const rad=bb.getSize(V()).length()/2;
+let rot=-1.98,vel=0,drag=null,idle=0,last=performance.now();
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,r:rot};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing'});
+box.addEventListener('pointermove',e=>{if(!drag)return;const n=drag.r+(e.clientX-drag.x)*.01;vel=n-rot;rot=n});
+const end=()=>{if(drag){drag=null;idle=performance.now();box.style.cursor=''}};
+box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+const size=()=>{const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
+ const vf=T.MathUtils.degToRad(cam.fov),hf=2*Math.atan(Math.tan(vf/2)*cam.aspect);
+ const narrow=w<900,d=rad*(narrow?.78:.66)/Math.tan(Math.min(vf,hf)/2);cam.position.set(0,d*.58,d*.82);cam.lookAt(0,0,0);cam.clearViewOffset();cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(box);size();
+const dim=()=>{box.style.opacity=scrollY>innerHeight*.5?'.45':'1'};addEventListener('scroll',dim,{passive:true});dim();
+const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;
+ if(!drag){if(Math.abs(vel)>.0005){rot+=vel;vel*=.94}else if(!reduce&&n-idle>1500){rot+=dt*.28}}
+ HU.uT.value=n/1000;spin.rotation.y=rot;spin.position.y=reduce?0:Math.sin(n/900)*.03;spin.rotation.z=reduce?0:Math.sin(n/1300)*.04;
+ spin.updateMatrixWorld(true);HU.uInv.value.copy(spin.matrixWorld).invert();R.render(S,cam);requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+}
+}
+/* 3D dot-cloud resort maps: procedural terrain as points, runs as lines, lift cable with a moving cabin */
+{if(window.THREE){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),reduce=false;
+const BLUE=0x2c55d6,LITE=0x8fa8ff,GREY=0x4a5566;
+const RES={
+gala:{peaks:[[0.35,-0.62,1.0,0.42],[-0.05,-0.05,0.5,0.42],[0.78,-0.25,0.62,0.38],[-0.68,-0.4,0.55,0.4]],
+ runs:[['g',[[-0.05,-0.05],[0.1,0.3],[0.02,0.62]]],['g',[[-0.05,-0.05],[-0.22,0.28],[-0.12,0.58]]],['g',[[0.0,-0.02],[0.22,0.2],[0.28,0.55]]],['r',[[0.42,-0.5],[0.58,-0.1],[0.66,0.3],[0.55,0.55]]],['r',[[0.3,-0.55],[0.3,-0.2],[0.4,0.15]]],['r',[[0.6,-0.4],[0.76,-0.05],[0.72,0.4]]],['k',[[0.38,-0.62],[0.48,-0.35],[0.46,-0.1]]],['k',[[0.78,-0.25],[0.92,0.1],[0.86,0.48]]]],
+ zone:{x:-0.6,z:-0.1,rx:0.44,rz:0.4},closed:[[[-0.3,-0.3],[-0.55,-0.2],[-0.72,0.05],[-0.8,0.3]],[[-0.45,-0.42],[-0.5,-0.1],[-0.45,0.2]]],
+ dashed:[[[-0.05,-0.05],[-0.3,0.3],[-0.46,0.62],[-0.55,0.84]]],
+ link:[[0.8,-0.25],[1.05,-0.05],[1.32,0.05]],
+ lifts:[{a:[-0.55,0.86],b:[-0.05,-0.05],kind:'gondola',n:2},{a:[-0.22,0.52],b:[-0.08,-0.02],kind:'chair',n:2},{a:[0.16,0.5],b:[0.3,-0.48],kind:'chair',n:2},{a:[0.02,-0.02],b:[0.34,-0.6],kind:'chair',n:2},{a:[0.6,0.46],b:[0.44,-0.48],kind:'chair',n:2},{a:[0.86,0.42],b:[0.78,-0.24],kind:'chair',n:2}],
+ labels:[[-0.55,0.86,0,'GALA 湯澤站 358m','st'],[-0.05,-0.05,0.08,'Cheers 山頂站 800m','st'],[0.35,-0.62,0.06,'最高 1,181m','pk'],[0.06,0.42,0,'中央區','ar'],[0.66,0.2,0,'北區','ar'],[-0.6,-0.1,0.06,'南區 今季停開','off'],[-0.38,0.5,0,'下山雪道','dl'],[1.3,0.05,0,'→ 石打丸山','dl']]},
+ishi:{peaks:[[-0.52,-0.55,0.72,0.42],[0.05,-0.66,0.9,0.4],[0.58,-0.5,0.72,0.4],[0.02,-0.15,0.3,0.5]],
+ runs:[['g',[[-0.48,-0.4],[-0.3,0.1],[-0.42,0.62]]],['g',[[0.08,-0.52],[0.22,0.05],[0.12,0.6]]],['g',[[0.6,-0.36],[0.82,0.1],[0.74,0.6]]],['r',[[-0.5,-0.42],[-0.62,0.1],[-0.7,0.6]]],['r',[[0.05,-0.52],[-0.12,0.0],[-0.05,0.6]]],['r',[[0.56,-0.36],[0.42,0.15],[0.55,0.62]]],['r',[[0.25,-0.6],[0.35,-0.2],[0.3,0.3]]],['k',[[-0.3,-0.6],[-0.15,-0.25],[-0.2,0.2]]],['k',[[0.4,-0.55],[0.6,-0.45],[0.95,-0.1],[1.0,0.3]]]],
+ closed:[],dashed:[],
+ link:[[0.05,-0.66],[0.0,-0.95],[-0.1,-1.15]],
+ lifts:[{a:[-0.7,0.86],b:[-0.5,-0.42],kind:'chair',n:2},{a:[0.0,0.86],b:[0.05,-0.52],kind:'gondola',n:2},{a:[0.7,0.86],b:[0.56,-0.36],kind:'chair',n:2},{a:[-0.32,0.5],b:[-0.28,-0.55],kind:'chair',n:2},{a:[0.3,0.45],b:[0.24,-0.58],kind:'chair',n:2},{a:[0.9,0.4],b:[0.62,-0.45],kind:'chair',n:2}],
+ labels:[[-0.7,0.86,0,'ハツカ石口','st'],[0.0,0.86,0,'中央口','st'],[0.7,0.86,0,'北口','st'],[0.05,-0.66,0.06,'山頂 920m','pk'],[-0.1,-1.15,0,'→ GALA','dl']]}};
+const make=(box,cfg)=>{
+ const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0,0);box.prepend(R.domElement);
+ const S=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.05,50),G=new T.Group();S.add(G);
+ const H=(x,z)=>{let h=0.04+0.14*(1-(z+1)/2);for(const[px,pz,a,s]of cfg.peaks)h+=a*Math.exp(-((x-px)**2+(z-pz)**2)/(2*s*s));h+=0.025*Math.sin(x*9+z*4)*Math.cos(z*7-x*3);return h*0.62};
+ const NX=150,NZ=105,pos=[],col=[],c=new T.Color();
+ for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=-1.4+2.8*i/(NX-1),z=-1.2+2.2*j/(NZ-1),y=H(x,z);pos.push(x,y,z);const k=Math.min(1,y/0.62),Z=cfg.zone,inZ=Z&&((x-Z.x)/Z.rx)**2+((z-Z.z)/Z.rz)**2<1;if(inZ)c.setRGB(0.16+0.16*k,0.14+0.12*k,0.16+0.13*k);else c.setRGB(0.09+0.35*k,0.17+0.38*k,0.55+0.4*k);const fade=Math.max(0,Math.min(1,(1.4-Math.abs(x))*3,(1.12-Math.abs(z+0.1))*3));col.push(c.r*fade,c.g*fade,c.b*fade)}
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pos,3));pg.setAttribute('color',new T.Float32BufferAttribute(col,3));
+ G.add(new T.Points(pg,new T.PointsMaterial({size:2.1,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending})));
+ const onT=(x,z,lift)=>V(x,H(x,z)+(lift||0.012),z);
+ const path=(pts,n)=>{const out=[];for(let s=0;s<pts.length-1;s++)for(let k=0;k<n;k++){const t=k/n,x=pts[s][0]+(pts[s+1][0]-pts[s][0])*t,z=pts[s][1]+(pts[s+1][1]-pts[s][1])*t;out.push(onT(x,z))}const L=pts[pts.length-1];out.push(onT(L[0],L[1]));return new T.CatmullRomCurve3(out).getPoints(120)};
+ const line=(pts,mat)=>{const g=new T.BufferGeometry().setFromPoints(pts);const l=new T.Line(g,mat);l.computeLineDistances();G.add(l)};
+ const runM=new T.LineBasicMaterial({color:LITE,transparent:true,opacity:.95});
+ const DIFF={g:0x2fbf71,r:0xe5484d,k:0x0b0b0b},rim=new T.MeshBasicMaterial({color:0xb8c2cf,side:T.BackSide});
+ cfg.runs.forEach(([d,r])=>{const crv=new T.CatmullRomCurve3(path(r,24).map(p=>p.setY(p.y+.01)));
+  G.add(new T.Mesh(new T.TubeGeometry(crv,140,d==='k'?.0085:.0095,8),new T.MeshBasicMaterial({color:DIFF[d]})));
+  G.add(new T.Mesh(new T.TubeGeometry(crv,140,d==='k'?.0135:.012,8),d==='k'?rim:new T.MeshBasicMaterial({color:0x000000,side:T.BackSide})))});
+ cfg.closed.forEach(r=>{const crv=new T.CatmullRomCurve3(path(r,24).map(p=>p.setY(p.y+.01)));G.add(new T.Mesh(new T.TubeGeometry(crv,120,.008,6),new T.MeshBasicMaterial({color:0x3d434d})))});
+ if(cfg.zone){const Z=cfg.zone,ring=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;ring.push(onT(Z.x+Z.rx*Math.cos(a),Z.z+Z.rz*Math.sin(a),.02))}line(ring,new T.LineDashedMaterial({color:0xd0646c,dashSize:.04,gapSize:.03}));
+  const xs=[[-1,-1],[1,1]],xs2=[[-1,1],[1,-1]];[xs,xs2].forEach(q=>line(q.map(([u,w])=>onT(Z.x+u*.06,Z.z+w*.06,.03)),new T.LineBasicMaterial({color:0xd0646c})))}
+ const dashTube=(pts,col,r,arrow)=>{const crv=new T.CatmullRomCurve3(pts.map(p=>p.setY(p.y+.012))),L=crv.getLength(),dash=.05,gap=.03,m=new T.MeshBasicMaterial({color:col});
+  for(let d=0;d<L;d+=dash+gap){const u0=d/L,u1=Math.min(1,(d+dash)/L),seg=[];for(let k=0;k<=6;k++)seg.push(crv.getPointAt(u0+(u1-u0)*k/6));G.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(seg),8,r,6),m))}
+  if(arrow){const e=crv.getPointAt(1),t=crv.getTangentAt(1),cone=new T.Mesh(new T.ConeGeometry(r*3.2,r*8,12),m);cone.position.copy(e);cone.quaternion.setFromUnitVectors(V(0,1,0),t);G.add(cone)}};
+ cfg.dashed.forEach(r=>dashTube(path(r,24),0x8fa8ff,.009,true));
+ dashTube(path(cfg.link,20),0x5f86ff,.011,true);
+ const cabins=[];
+ cfg.lifts.forEach(L=>{const A=onT(L.a[0],L.a[1],0.13),B=onT(L.b[0],L.b[1],0.13),mid=A.clone().lerp(B,.5);mid.y+=0.02;
+  const cable=new T.QuadraticBezierCurve3(A,mid,B);line(cable.getPoints(60),new T.LineBasicMaterial({color:0x9aa6b4,transparent:true,opacity:.7}));
+  for(let k=1;k<6;k++){const t=k/6,p=cable.getPoint(t);line([p.clone(),V(p.x,H(p.x,p.z),p.z)],new T.LineBasicMaterial({color:0x3a4558}))}
+  [A,B].forEach(p=>{const st=new T.Mesh(new T.BoxGeometry(.1,.05,.07),new T.MeshBasicMaterial({color:0x0b1a4a}));st.position.set(p.x,H(p.x,p.z)+.025,p.z);G.add(st);st.add(new T.LineSegments(new T.EdgesGeometry(st.geometry),new T.LineBasicMaterial({color:BLUE})))});
+  const dir=B.clone().sub(A);const yaw=Math.atan2(dir.x,dir.z);
+  for(let i=0;i<L.n;i++){const g=new T.Group(),edge=new T.LineBasicMaterial({color:LITE});
+   if(L.kind==='gondola'){const body=new T.Mesh(new T.BoxGeometry(.085,.075,.07),new T.MeshBasicMaterial({color:0x0b1a4a,transparent:true,opacity:.92}));body.position.y=-.075;g.add(body);body.add(new T.LineSegments(new T.EdgesGeometry(body.geometry),edge));
+    const win=new T.Mesh(new T.BoxGeometry(.088,.025,.073),new T.MeshBasicMaterial({color:0x2c55d6,transparent:true,opacity:.55}));win.position.y=-.062;g.add(win);
+    const roof=new T.Mesh(new T.BoxGeometry(.06,.012,.05),new T.MeshBasicMaterial({color:0x8fa8ff}));roof.position.y=-.033;g.add(roof)}
+   else{const seat=new T.Mesh(new T.BoxGeometry(.07,.01,.035),new T.MeshBasicMaterial({color:0x8fa8ff}));seat.position.y=-.07;g.add(seat);const back=new T.Mesh(new T.BoxGeometry(.07,.035,.008),new T.MeshBasicMaterial({color:0x2c55d6}));back.position.set(0,-.05,-.017);g.add(back)}
+   const hg=new T.BufferGeometry().setFromPoints([V(0,0,0),V(0,-.035,0)]);g.add(new T.Line(hg,edge));
+   g.rotation.y=yaw;G.add(g);cabins.push({g,cable,off:i/L.n})}});
+ const labs=cfg.labels.map(([x,z,dy,t,cl])=>{const d=document.createElement('span');d.className='rl '+cl;d.textContent=t;box.appendChild(d);return{d,p:onT(x,z,0.05+dy)}});
+ let drag=null,rot=0,size=()=>{const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const fit=w<520?4.6:3.7;cam.position.set(0,fit*.62,fit*.82);cam.lookAt(0,.12,-.05);cam.updateProjectionMatrix()};
+ new ResizeObserver(size).observe(box);size();
+ box.addEventListener('pointerdown',e=>{drag={x:e.clientX,r:rot}});addEventListener('pointerup',()=>drag=null);
+ box.addEventListener('pointermove',e=>{if(drag)rot=drag.r+(e.clientX-drag.x)*.008});
+ let vis=false;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(box);
+ const v=V(0,0,0),loop=n=>{requestAnimationFrame(loop);if(!vis)return;const t=n/1000;
+  G.rotation.y=rot+(reduce?0:Math.sin(t*.18)*.35);
+  cabins.forEach(cb=>{const u=reduce?.55:((t/9+cb.off)%1);const p=cb.cable.getPoint(u);cb.g.position.copy(p)});
+  R.render(S,cam);G.updateMatrixWorld();
+  const w=box.clientWidth,h=box.clientHeight;labs.forEach(L=>{v.copy(L.p).applyMatrix4(G.matrixWorld).project(cam);L.d.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-130%)`;L.d.style.opacity=v.z<1?1:0})};
+ requestAnimationFrame(loop)};
+document.querySelectorAll('.rmap').forEach(b=>make(b,RES[b.dataset.r]))}}
+
+/* gear point-cloud models: surface-sampled meshes drawn as dots, slow turntable, hover reveals prices */
+{if(window.THREE){const T=THREE,reduce=false;
+const sample=(meshes,n)=>{const tris=[];let tot=0;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+ meshes.forEach(m=>{m.updateMatrixWorld(true);const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry,p=g.attributes.position;
+  for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);b.fromBufferAttribute(p,i+1).applyMatrix4(m.matrixWorld);c.fromBufferAttribute(p,i+2).applyMatrix4(m.matrixWorld);
+   const ar=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).length()/2;if(ar>0){tot+=ar;tris.push([a.clone(),b.clone(),c.clone(),tot])}}});
+ const out=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let k=0;k<n;k++){const t=r()*tot;let lo=0,hi=tris.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(tris[mid][3]<t)lo=mid+1;else hi=mid}const[A,B,C]=tris[lo];let u=r(),v=r();if(u+v>1){u=1-u;v=1-v}
+  out.push(A.x+(B.x-A.x)*u+(C.x-A.x)*v,A.y+(B.y-A.y)*u+(C.y-A.y)*v,A.z+(B.z-A.z)*u+(C.z-A.z)*v)}return out};
+const M=(geo,x,y,z,rx,ry,rz)=>{const m=new T.Mesh(geo);m.position.set(x||0,y||0,z||0);m.rotation.set(rx||0,ry||0,rz||0);return m};
+const grp=(list,tf)=>{const g=new T.Group();list.forEach(m=>g.add(m));if(tf)tf(g);g.updateMatrixWorld(true);const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});return ms};
+const shp=f=>{const s=new T.Shape();f(s);return s};
+const ext=(s,d,bev)=>{const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.9,bevelSegments:7,curveSegments:24});g.translate(0,0,-d/2);return g};
+const skiGeo=()=>{const L=1.7,g=new T.BoxGeometry(L,.022,.1,90,1,4),p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),u=x/L+.5,e=Math.abs(u-.5)*2;let w=.88+.12*Math.cos(Math.PI*2*u);if(e>.9){const k=(e-.9)/.1;w*=Math.sqrt(Math.max(0,1-k*k))*.85+.15}
+  let lift=0;if(e>.8){const k=(e-.8)/.2;lift=.07*k*k}p.setXYZ(i,x,y+lift,z*w)}g.computeVertexNormals();return g};
+const MODELS={
+ ski:()=>{const L=[],SL=1.7,y0=.011,PI=Math.PI;
+  /* point on a ski's top sheet, same sidecut + tip/tail rise as skiGeo */
+  const top=(x,z,zc,dy=0)=>{const u=x/SL+.5,e=Math.abs(u-.5)*2;let w=.88+.12*Math.cos(PI*2*u);if(e>.9){const k=(e-.9)/.1;w*=Math.sqrt(Math.max(0,1-k*k))*.85+.15}let lift=0;if(e>.8){const k=(e-.8)/.2;lift=.07*k*k}return new T.Vector3(x,y0+lift+dy,zc+z*w)};
+  const lines=segs=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([],3));g.userData.iso=new Float32Array(segs);return new T.Mesh(g)};
+  const poly=(pts,out)=>{for(let i=0;i<pts.length-1;i++)out.push(pts[i].x,pts[i].y,pts[i].z,pts[i+1].x,pts[i+1].y,pts[i+1].z)};
+  const prof=(f,d,bev)=>ext(shp(f),d,bev);
+  const binding=zc=>{const b=[],Y=y0+.006;
+   /* mounting plate with side rails and screw heads */
+   b.push(M(new T.BoxGeometry(.6,.006,.064),-.06,y0+.003,zc),M(new T.BoxGeometry(.56,.004,.006),-.06,y0+.008,zc+.029),M(new T.BoxGeometry(.56,.004,.006),-.06,y0+.008,zc-.029));
+   [[.19,1],[.19,-1],[.12,1],[.12,-1],[-.3,1],[-.3,-1],[-.38,1],[-.38,-1]].forEach(([x,s])=>b.push(M(new T.CylinderGeometry(.0045,.0045,.003,10),x,y0+.0075,zc+s*.02)));
+   /* toe piece: sloped housing, DIN window, adjuster screw, pivoting toe wings, AFD pad */
+   b.push(M(prof(s=>{s.moveTo(0,0);s.lineTo(.13,0);s.lineTo(.13,.016);s.quadraticCurveTo(.122,.036,.095,.043);s.lineTo(.04,.05);s.quadraticCurveTo(.012,.052,0,.036);s.lineTo(0,0)},.046,.004),.075,Y,zc));
+   b.push(M(new T.BoxGeometry(.032,.003,.02),.175,Y+.032,zc,0,0,-.42),M(new T.BoxGeometry(.018,.002,.012),.175,Y+.0335,zc,0,0,-.42));
+   for(let i=0;i<4;i++)b.push(M(new T.BoxGeometry(.0015,.0035,.012),.166+i*.006,Y+.035-i*.0026,zc,0,0,-.42));
+   b.push(M(new T.CylinderGeometry(.008,.008,.012,14),.212,Y+.016,zc,0,0,PI/2),M(new T.BoxGeometry(.002,.012,.002),.219,Y+.016,zc));
+   [1,-1].forEach(s=>{b.push(M(new T.BoxGeometry(.055,.026,.011),.062,Y+.032,zc+s*.03,0,-s*.38,0),M(new T.BoxGeometry(.012,.018,.004),.04,Y+.032,zc+s*.023,0,-s*.38,0));
+    b.push(M(new T.CylinderGeometry(.006,.006,.034,12),.09,Y+.03,zc+s*.026))});
+   b.push(M(new T.BoxGeometry(.05,.006,.05),.02,Y+.004,zc),M(new T.BoxGeometry(.04,.002,.04),.02,Y+.008,zc));
+   /* heel piece: housing, heel cup, step-in pedal, lever with grip ribs, DIN window */
+   b.push(M(prof(s=>{s.moveTo(0,0);s.lineTo(.14,0);s.lineTo(.14,.032);s.lineTo(.126,.056);s.quadraticCurveTo(.09,.064,.05,.06);s.lineTo(.02,.052);s.quadraticCurveTo(0,.042,0,.02);s.lineTo(0,0)},.05,.004),-.38,Y,zc));
+   b.push(M(prof(s=>{s.moveTo(0,0);s.lineTo(.04,0);s.lineTo(.04,.012);s.quadraticCurveTo(.02,.02,0,.014);s.lineTo(0,0)},.064,.003),-.245,Y+.052,zc));
+   b.push(M(new T.BoxGeometry(.06,.005,.044),-.205,Y+.006,zc),M(new T.BoxGeometry(.012,.014,.044),-.235,Y+.012,zc));
+   b.push(M(new T.BoxGeometry(.1,.008,.04),-.41,Y+.042,zc,0,0,.5));
+   for(let i=0;i<5;i++)b.push(M(new T.BoxGeometry(.004,.004,.034),-.44+i*.014,Y+.026+i*.0075,zc,0,0,.5));
+   b.push(M(new T.BoxGeometry(.03,.003,.02),-.31,Y+.066,zc,0,0,.08),M(new T.BoxGeometry(.016,.002,.012),-.31,Y+.0675,zc,0,0,.08));
+   /* brake arms tucked along the sides with rubber pads */
+   [1,-1].forEach(s=>{const zz=zc+s*.042;b.push(M(new T.CylinderGeometry(.003,.003,.16,8),-.19,Y+.01,zz,0,0,PI/2-.05),M(new T.BoxGeometry(.03,.012,.008),-.1,Y+.006,zz),M(new T.CylinderGeometry(.006,.006,.01,12),-.27,Y+.014,zz,PI/2))});
+   const k=1.2,c=new T.Vector3(-.1,y0,zc);b.forEach(m=>{m.position.sub(c).multiplyScalar(k).add(c);m.scale.multiplyScalar(k)});return b};
+  const skis=[-.1,.1];
+  skis.forEach(zc=>{L.push(M(skiGeo(),0,0,zc));L.push(...binding(zc));
+   const seg=[];
+   /* steel-edge lines, top-sheet panel lines, tip chevrons, tail plate */
+   [1,-1].forEach(s=>{const a=[],c=[];for(let i=0;i<=80;i++){const x=-SL/2+.03+(SL-.06)*i/80;a.push(top(x,s*.043,zc,.0002))}poly(a,seg);
+    for(let i=0;i<=40;i++){const x=.33+.45*i/40;c.push(top(x,s*.016,zc,.0002))}poly(c,seg);c.length=0;
+    for(let i=0;i<=30;i++){const x=-.78+.36*i/30;c.push(top(x,s*.016,zc,.0002))}poly(c,seg)});
+   for(let k=0;k<4;k++){const x=.55+k*.06;poly([top(x,-.036,zc,.0002),top(x+.035,0,zc,.0002),top(x,.036,zc,.0002)],seg)}
+   for(let k=0;k<3;k++){const x=-.5-k*.05;poly([top(x,-.03,zc,.0002),top(x-.03,0,zc,.0002),top(x,.03,zc,.0002)],seg)}
+   poly([top(.78,-.016,zc,.0002),top(.81,0,zc,.0002),top(.78,.016,zc,.0002)],seg);
+   poly([top(-.82,-.03,zc,.0002),top(-.82,.03,zc,.0002)],seg);
+   L.push(lines(seg))});
+  const ms=grp(L,g=>{g.rotation.set(Math.PI/2-.55,0,1.05,'ZYX')});ms.forEach(m=>{if(m.geometry.type!=='BoxGeometry'||m.geometry.parameters.width<1)m.userData.fine=true});return ms},
+ boot:()=>{const L=[],V=(x,y,z)=>new T.Vector3(x,y,z),sgp=(c,e)=>Math.sign(c)*Math.pow(Math.abs(c),e),sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},PI=Math.PI;
+  /* plan width, top line and sole line of the lower shell (x: heel -> toe) */
+  const X0=-.142,X1=.228;
+  const W=x=>{let w=.046+.011*sm(-.1,.07,x);if(x<-.1){const k=Math.min(1,(-.1-x)/.042);w*=Math.sqrt(Math.max(0,1-k*k))}if(x>.12){const k=Math.min(1,(x-.12)/.108);w*=Math.pow(Math.max(0,1-Math.pow(k,2.3)),1/2.3)}return w};
+  const YT=x=>{if(x<-.04)return .245;if(x<.14){const t=(x+.04)/.18;return .13+.115*(1+Math.cos(PI*t))/2}const k=Math.min(1,(x-.14)/.088);return .056+.074*Math.pow(Math.max(0,1-Math.pow(k,2.4)),1/2.4)};
+  const YB=x=>.045+(x>.17?.011*Math.pow((x-.17)/.058,2):0);
+  const shellPt=(x,th,off)=>{const w=W(x),yt=YT(x),yb=YB(x),yc=(yt+yb)/2,hh=Math.max((yt-yb)/2,1e-4),c=Math.cos(th),s=Math.sin(th),n=c>0?2.6:6,e=2/n,yy=sgp(c,e),zz=sgp(s,e);
+   let y=yc+hh*yy,z=w*zz*(1-.1*Math.max(0,yy));if(off){const nz=sgp(zz,n-1)/Math.max(w,.01),ny=sgp(yy,n-1)/hh,l=Math.hypot(nz,ny)||1;y+=off*ny/l;z+=off*nz/l}return V(x,y,z)};
+  /* cuff: forward-leaning rounded tube, open at the front where the tongue shows */
+  const CX=y=>-.06+.12*(y-.17),YBc=p=>.1825+.0175*Math.cos(p),YTc=p=>.3875-.0125*Math.cos(p);
+  const cuffPt=(p,y,sc,off)=>{const rx=.086*sc,rz=(.054+.004*sm(.17,.4,y))*sc,n=2.4,e=2/n,xx=sgp(Math.cos(p),e),zz=sgp(Math.sin(p),e);let x=CX(y)+rx*xx,z=rz*zz;
+   if(off){const nx=sgp(xx,n-1)/rx,nz=sgp(zz,n-1)/rz,l=Math.hypot(nx,nz)||1;x+=off*nx/l;z+=off*nz/l}return V(x,y,z)};
+  /* parametric surface with sparse iso-lines (drawn instead of crease edges) */
+  const surf=(nu,nv,fn,o={})=>{const wrap=!!o.wrap,cols=wrap?nv:nv+1,P=[],I=[],Ls=[];
+   for(let i=0;i<=nu;i++)for(let j=0;j<cols;j++){const p=fn(i/nu,j/nv);P.push(p.x,p.y,p.z)}
+   const id=(i,j)=>i*cols+(wrap?j%cols:j);
+   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=id(i,j),b=id(i,j+1),c=id(i+1,j),d=id(i+1,j+1);I.push(a,c,b,b,c,d)}
+   const seg=(a,b)=>Ls.push(P[a*3],P[a*3+1],P[a*3+2],P[b*3],P[b*3+1],P[b*3+2]),iu=o.iu||nu,iv=o.iv||nv;
+   for(let i=0;i<=nu;i++)if(i%iu===0||i===nu)for(let j=0;j<nv;j++)seg(id(i,j),id(i,j+1));
+   for(let j=0;j<(wrap?nv:nv+1);j++)if(j%iv===0||j===nv)for(let i=0;i<nu;i++)seg(id(i,j),id(i+1,j));
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.userData.iso=new Float32Array(Ls);return g};
+  /* local frame on a surface curve f(a,offset): t along a, n outward, ax across */
+  const fr=(f,a,o)=>{const p=f(a,o),t=f(a+.003,o).sub(p).normalize(),n=f(a,o+.003).sub(p).normalize();t.sub(n.clone().multiplyScalar(t.dot(n))).normalize();return{p,t,n,ax:new T.Vector3().crossVectors(n,t)}};
+  const Mb=(geo,F,dt=0,da=0,dn=0)=>{const m=new T.Mesh(geo);m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(F.t,F.ax,F.n));m.position.copy(F.p).addScaledVector(F.t,dt).addScaledVector(F.ax,da).addScaledVector(F.n,dn);return m};
+  const chord=(f,a,b,o,w,th)=>{const pa=f(a,o),pb=f(b,o),F=fr(f,(a+b)/2,o),t=pb.clone().sub(pa),len=t.length();t.normalize();const n=F.n.clone().sub(t.clone().multiplyScalar(F.n.dot(t))).normalize();
+   return Mb(new T.BoxGeometry(len,w,th),{p:pa.clone().add(pb).multiplyScalar(.5),t,n,ax:new T.Vector3().crossVectors(n,t)})};
+  const tubeP=(pts,r,rs=5)=>new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(12,pts.length*6),r,rs,false));
+  /* buckle wrapped over a curved surface: base + ribbed lever on one flap, wire bail across, toothed ladder on the other flap */
+  const buckle=(f,a1,a2,a3,a4,S=1)=>{const d=Math.sign(a2-a1),aT=a3+(a4-a3)*.28,o=[];
+   o.push(chord(f,a1-.12*d,a1+.32*d,.004,.034*S,.006),chord(f,a1,a2,.012,.021*S,.007));
+   for(let k=0;k<6;k++)o.push(Mb(new T.BoxGeometry(.0022,.015*S,.004),fr(f,a1+(a2-a1)*(.14+.12*k),.0165)));
+   o.push(Mb(new T.CylinderGeometry(.0048,.0048,.028*S,10),fr(f,a2,.012)));
+   const pts=[];for(let k=0;k<=6;k++){const a=a2+(aT-a2)*k/6,F=fr(f,a,.012-.005*k/6);pts.push(F.p.clone().addScaledVector(F.ax,.011*S))}
+   {const F=fr(f,aT+.07*Math.sign(aT-a2),.008);pts.push(F.p.clone())}
+   for(let k=6;k>=0;k--){const a=a2+(aT-a2)*k/6,F=fr(f,a,.012-.005*k/6);pts.push(F.p.clone().addScaledVector(F.ax,-.011*S))}
+   o.push(tubeP(pts,.0021));
+   o.push(chord(f,a3,a4,.0045,.026*S,.005));
+   for(let k=0;k<5;k++)o.push(Mb(new T.BoxGeometry(.0035,.028*S,.006),fr(f,a3+(a4-a3)*(.06+.12*k),.008)));
+   o.push(Mb(new T.CylinderGeometry(.005,.005,.008,12).rotateX(PI/2),fr(f,a4-(a4-a3)*.1,.008)));return o};
+  /* lower shell, cuff, tongue, liner collar */
+  L.push(M(surf(84,42,(u,v)=>shellPt(X0+(X1-X0)*(.5-.5*Math.cos(PI*u)),v*2*PI),{wrap:true,iu:7,iv:3})));
+  const gap=.3;L.push(M(surf(64,14,(u,v)=>{const p=gap+u*(2*PI-2*gap),y=YBc(p)+(YTc(p)-YBc(p))*v;return cuffPt(p,y,1)},{iu:4,iv:2})));
+  L.push(M(surf(12,16,(u,v)=>{let tw=.8;if(v>.86){const k=(v-.86)/.14;tw*=Math.pow(Math.max(0,1-Math.pow(k,3)),1/3)}return cuffPt((u*2-1)*Math.max(tw,1e-3),.19+.24*v,.955)},{iu:3,iv:4})));
+  L.push(M(surf(40,4,(u,v)=>{const p=.75+u*(2*PI-1.5),yb=YTc(p)-.012,yt=YTc(p)+.028+.014*Math.max(0,-Math.cos(p));return cuffPt(p,yb+(yt-yb)*v,.945)},{iu:5,iv:4})));
+  {const pts=[];for(let k=0;k<=20;k++){const p=.75+k/20*(2*PI-1.5);pts.push(cuffPt(p,YTc(p)+.028+.014*Math.max(0,-Math.cos(p)),.955))}L.push(tubeP(pts,.006,6))}
+  /* pull loop at the back of the collar */
+  {const b=cuffPt(PI,.43,.96);L.push(tubeP([V(b.x+.004,.41,-.013),V(b.x-.004,.47,-.015),V(b.x-.008,.505,0),V(b.x-.004,.47,.015),V(b.x+.004,.41,.013)],.0045))}
+  /* power strap over cuff + tongue, velcro hatching, tab label, D-ring */
+  L.push(M(surf(3,72,(u,v)=>cuffPt(v*2*PI,.338+.036*u,1.05),{wrap:true,iu:3,iv:9})));
+  const fs=(a,o)=>cuffPt(a,.356,1.05,o||0);
+  for(let k=0;k<16;k++)L.push(Mb(new T.BoxGeometry(.0016,.03,.002),fr(fs,.12+k*.065,.0015)));
+  L.push(chord(fs,1.2,1.75,.002,.04,.004),chord(fs,1.33,1.62,.0045,.022,.003),Mb(new T.TorusGeometry(.012,.0026,5,16),fr(fs,-.55,.004)));
+  /* cuff buckles (two), hinge rivet */
+  [.268,.31].forEach(y=>L.push(...buckle((a,o)=>cuffPt(a,y,1,o||0),1.3,.55,-.38,-.95)));
+  {const fh=(a,o)=>cuffPt(a,.215,1,o||0),F=fr(fh,1.62,0);L.push(Mb(new T.CylinderGeometry(.018,.018,.006,24).rotateX(PI/2),F,0,0,.003),Mb(new T.CylinderGeometry(.008,.008,.012,16).rotateX(PI/2),F,0,0,.006),Mb(new T.TorusGeometry(.024,.002,4,24),F,0,0,.002))}
+  /* forefoot buckles across the instep */
+  [.06,.125].forEach(x=>L.push(...buckle((a,o)=>shellPt(x,a,o||0),1.15,.4,-.22,-.8,1.3)));
+  /* side decal hatch near the heel */
+  for(let k=0;k<6;k++){const x=-.112+k*.01;L.push(tubeP([shellPt(x,1.7,.001),shellPt(x+.01,1.5,.001),shellPt(x+.02,1.3,.001)],.0012,3))}
+  /* sole: rounded toe & heel lugs that follow the shell outline and stick out, recessed mid pad */
+  const plan=(x0,x1,grow,sx,piv,zs)=>{const s=new T.Shape(),N=40,pt=(x,sg)=>[piv+(x-piv)*sx,sg*(W(x)*zs+grow)];let q=pt(x0,1);s.moveTo(q[0],q[1]);
+   for(let i=1;i<=N;i++){q=pt(x0+(x1-x0)*i/N,1);s.lineTo(q[0],q[1])}for(let i=N;i>=0;i--){q=pt(x0+(x1-x0)*i/N,-1);s.lineTo(q[0],q[1])}return s};
+  const slab=(s,h,y,bev)=>{const g=ext(s,h,bev);g.rotateX(-PI/2);g.translate(0,y,0);return M(g)};
+  L.push(slab(plan(.14,X1,-.004,1.04,.14,.84),.02,.033,.004));
+  L.push(slab(plan(X0,-.085,-.004,1.05,-.085,.84),.022,.032,.004));
+  L.push(slab(plan(-.09,.142,-.006,1,0,.8),.014,.035,.003));
+  /* binding grooves on the lug faces */
+  L.push(slab(plan(.2,X1,.001,1.04,.14,.84),.004,.033,.001),slab(plan(X0,-.13,.001,1.05,-.085,.84),.004,.032,.001));
+  const g=new T.Group();L.forEach(m=>{if(m&&m.isMesh)g.add(m)});g.scale.setScalar(3.4);g.rotation.y=-.72;g.userData.camY=1.25;g.updateMatrixWorld(true);const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});ms.forEach(m=>m.userData.fine=true);return ms},
+
+ pole:()=>{const one=(x,rz)=>{const g=new T.Group();g.add(M(new T.CylinderGeometry(.012,.009,1.3,12),0,0,0),M(new T.CylinderGeometry(.03,.026,.17,16),0,.62,0),M(new T.SphereGeometry(.032,12,8),0,.71,0),M(new T.CylinderGeometry(.075,.075,.01,28),0,-.5,0),M(new T.ConeGeometry(.012,.06,10),0,-.68,0,Math.PI),M(new T.TorusGeometry(.04,.006,6,20),0,.75,0,0,Math.PI/2));g.position.x=x;g.rotation.z=rz;return g};
+  return grp([...one(-.08,.16).children.map(m=>{m.applyMatrix4(new T.Matrix4().compose(new T.Vector3(-.12,0,0),new T.Quaternion().setFromEuler(new T.Euler(0,0,.14)),new T.Vector3(1,1,1)));return m}),
+   ...one(.08,-.16).children.map(m=>{m.applyMatrix4(new T.Matrix4().compose(new T.Vector3(.12,0,0),new T.Quaternion().setFromEuler(new T.Euler(0,0,-.14)),new T.Vector3(1,1,1)));return m})])},
+ locker:()=>{const W=.9,H=1.3,D=.45,t=.025,list=[M(new T.BoxGeometry(W,H,t),0,0,-D/2),M(new T.BoxGeometry(t,H,D),-W/2,0,0),M(new T.BoxGeometry(t,H,D),W/2,0,0),M(new T.BoxGeometry(W,t,D),0,H/2,0),M(new T.BoxGeometry(W,t,D),0,-H/2,0)];
+  for(let r=0;r<4;r++)for(let c=0;c<2;c++){const x=-W/4+c*W/2,y=H/2-H/8-r*H/4;if(r===1&&c===1){const door=M(new T.BoxGeometry(W/2-.03,H/4-.03,.015),x+W/4-.01,y,D/2+.12,0,-1.1,0);door.position.x=x+W/4-.03;list.push(door);
+     list.push(M(skiGeo().scale(.16,1,1),x,y,D/4,0,0,Math.PI/2));list.push(M(skiGeo().scale(.16,1,1),x+.05,y,D/4,0,0,Math.PI/2))}
+   else{list.push(M(new T.BoxGeometry(W/2-.03,H/4-.03,.015),x,y,D/2));list.push(M(new T.BoxGeometry(.06,.012,.02),x+W/4-.08,y,D/2+.015))}}
+  return grp(list,g=>{g.rotation.y=-.35})}};
+const tiles=document.querySelectorAll('.gtile[data-m]');
+tiles.forEach(tile=>{const box=tile.querySelector('.gview'),meshes=MODELS[tile.dataset.m](),root=meshes[0].parent;
+ const lineM=new T.LineBasicMaterial({color:0x3f6cf0,transparent:true,opacity:.9}),fillM=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.92,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+ meshes.forEach(m=>{const g=m.geometry;m.material=fillM;let lg;if(g.userData.iso){lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(g.userData.iso,3))}else lg=new T.EdgesGeometry(g,m.userData.fine?9:22);m.add(new T.LineSegments(lg,lineM))});
+ const bb=new T.Box3().setFromObject(root),ctr=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),sc=1.9/Math.max(sz.x,sz.y,sz.z);
+ const P=new T.Group();root.position.sub(ctr);P.add(root);P.scale.setScalar(sc);
+ const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,20);S.add(P);cam.position.set(0,root.userData.camY??.45,4.3);cam.lookAt(0,0,0);
+ const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0,0);box.prepend(R.domElement);
+ const size=()=>{const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(size).observe(box);size();
+ const cA=new T.Color(0x3f6cf0),cB=new T.Color(0x9fb4ff);let vis=false,hot=false,spd=.35,rot=Math.random()*6,mix=0,last=performance.now();new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(box);
+ tile.addEventListener('mouseenter',()=>hot=true);tile.addEventListener('mouseleave',()=>hot=false);tile.addEventListener('focus',()=>hot=true);tile.addEventListener('blur',()=>hot=false);
+ const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;if(!vis)return;P.rotation.y=0;mix+=((hot?1:0)-mix)*.1;lineM.color.copy(cA).lerp(cB,mix);R.render(S,cam)};requestAnimationFrame(loop)})}}
+
+</script>
+
+</body>
+</html>
